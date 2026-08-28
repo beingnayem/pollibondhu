@@ -1,0 +1,39 @@
+# Python dependencies & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+.mypy_cache/
+
+# Node dependencies & build output
+node_modules/
+dist/
+build/
+.npm
+npm-debug.log*
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# IDEs & System files
+.vscode/
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Docker & local volume files
+.docker-volumes/
+pgdata/
+
+
+gogol.png
