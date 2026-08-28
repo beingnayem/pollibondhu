@@ -149,6 +149,11 @@ def test_service_form_creation_and_retrieval(setup_database):
     assert len(data["fields"]) == 2
     assert len(data["document_requirements"]) == 1
     assert len(data["workflow_steps"]) == 2
+
+    # Public visitors can browse active services before signing in.
+    public_list_res = client.get("/api/v1/services")
+    assert public_list_res.status_code == 200
+    assert public_list_res.json()[0]["title_en"] == "Trade License"
     
     # Assert workflow steps are loaded in correct sorted sequence (step_number=1 first, then step_number=2)
     assert data["workflow_steps"][0]["step_number"] == 1

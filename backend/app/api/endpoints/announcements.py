@@ -12,6 +12,7 @@ from app.core.permissions import Role, Permission, ROLE_PERMISSIONS
 from app.core.exceptions import PermissionDeniedError
 from app.core.errors import ObjectNotFoundError
 from app.schemas.announcement import AnnouncementCreate, AnnouncementUpdate, AnnouncementResponse
+from app.services.audit import record_audit
 
 router = APIRouter()
 
@@ -74,6 +75,7 @@ def create_announcement(
         author_id=current_user.id
     )
     db.add(announcement)
+    record_audit(db, current_user, "ANNOUNCEMENT_PUBLISHED" if announcement.status == "Published" else "ANNOUNCEMENT_CREATED", "Announcement", announcement.id, {"status": announcement.status, "title_en": announcement.title_en, "target_type": announcement.target_type})
     db.commit()
     db.refresh(announcement)
     create_announcement_notifications(db, announcement)
@@ -176,6 +178,7 @@ def update_announcement(
     if not announcement:
         raise ObjectNotFoundError(message="Announcement not found.")
 
+    previous_status = announcement.status
     announcement.title_en = payload.title_en
     announcement.title_bn = payload.title_bn
     announcement.content_en = payload.content_en
@@ -186,6 +189,7 @@ def update_announcement(
     announcement.scheduled_at = payload.scheduled_at
     announcement.expires_at = payload.expires_at
 
+    record_audit(db, current_user, "ANNOUNCEMENT_PUBLISHED" if payload.status == "Published" and previous_status != "Published" else "ANNOUNCEMENT_UPDATED", "Announcement", announcement.id, {"previous_status": previous_status, "status": payload.status, "title_en": payload.title_en})
     db.commit()
     db.refresh(announcement)
     create_announcement_notifications(db, announcement)

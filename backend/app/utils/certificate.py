@@ -18,6 +18,7 @@ from app.models.union import Union
 from app.models.user import User
 from app.models.application import ServiceApplication
 from app.models.certificate import Certificate
+from app.services.audit import record_audit
 
 # Register Bengali unicode font to handle English & Bangla characters correctly in PDF
 FONTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "static", "fonts")
@@ -331,6 +332,7 @@ def generate_certificate_pdf_and_qr(db: Session, application: ServiceApplication
         id_seq=seq_val
     )
     db.add(certificate)
+    record_audit(db, issued_by, "CERTIFICATE_GENERATED", "Certificate", certificate.id, {"certificate_number": certificate.certificate_number, "application_id": str(application.id)})
     db.commit()
     db.refresh(certificate)
 

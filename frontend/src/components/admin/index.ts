@@ -23,3 +23,4 @@ export * from './EmergencyContactManagement';
 export * from './EventManagement';
 export * from './SurveyManagement';
 export * from './ProjectManagement';
+export * from './AuditLogManagement';

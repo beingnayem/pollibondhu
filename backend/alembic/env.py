@@ -24,6 +24,7 @@ from app.models.emergency_contact import EmergencyContact
 from app.models.event import Event, EventRegistration
 from app.models.survey import Survey, SurveyQuestion, SurveyOption, SurveyResponse, SurveyAnswer
 from app.models.project import DevelopmentProject, ProjectTimelineUpdate
+from app.models.audit_log import AuditLog
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

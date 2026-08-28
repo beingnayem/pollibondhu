@@ -20,14 +20,14 @@ import { Drawer } from './Drawer';
 
 interface SurveyOption {
   id?: string;
-  option_text_en: str;
-  option_text_bn: str;
+  option_text_en: string;
+  option_text_bn: string;
 }
 
 interface SurveyQuestion {
   id?: string;
-  question_text_en: str;
-  question_text_bn: str;
+  question_text_en: string;
+  question_text_bn: string;
   options: SurveyOption[];
 }
 
@@ -203,6 +203,27 @@ export function SurveyManagement() {
     if (window.confirm(`Are you sure you want to remove the survey "${title}"? All submitted answers will be deleted.`)) {
       deleteMutation.mutate(id);
     }
+  };
+
+  const openCreateModal = () => {
+    setTitleEn('');
+    setTitleBn('');
+    setDescEn('');
+    setDescBn('');
+    setExpiresAt('');
+    setIsActive(true);
+    setErrorMsg('');
+    setQuestions([
+      {
+        question_text_en: '',
+        question_text_bn: '',
+        options: [
+          { option_text_en: 'Yes / Agree', option_text_bn: 'হ্যাঁ / একমত' },
+          { option_text_en: 'No / Disagree', option_text_bn: 'না / দ্বিমত' }
+        ]
+      }
+    ]);
+    setIsModalOpen(true);
   };
 
   const filteredSurveys = surveys.filter(s => 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from app.api.endpoints import (
     health, auth, profile, unions, admin_users, shomaj, complaints, services,
-    applications, payments, certificates, announcements, notifications, crops, appointments, weather, ngos, emergency_contacts, events, surveys, projects, search
+    applications, payments, certificates, announcements, notifications, crops, appointments, weather, ngos, emergency_contacts, events, surveys, projects, search, analytics, audit_logs
 )
 
 api_router = APIRouter()
@@ -29,3 +29,5 @@ api_router.include_router(events.router, prefix="/events", tags=["events"])
 api_router.include_router(surveys.router, prefix="/surveys", tags=["surveys"])
 api_router.include_router(projects.router, prefix="/projects", tags=["projects"])
 api_router.include_router(search.router, prefix="/search", tags=["search"])
+api_router.include_router(analytics.router, prefix="/analytics", tags=["analytics"])
+api_router.include_router(audit_logs.router, prefix="/audit-logs", tags=["audit-logs"])

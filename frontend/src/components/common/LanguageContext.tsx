@@ -2,10 +2,10 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export type Language = 'en' | 'bn';
 
-interface LanguageContextType {
+export interface LanguageContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
-  t: (key: string) => string;
+  t: (key: string, variables?: Record<string, string | number>) => string;
 }
 
 // Simple direct lookup translations dictionary
@@ -13,21 +13,38 @@ const translations: Record<Language, Record<string, string>> = {
   en: {
     // Navigation & Common Layouts
     'nav.services': 'Services',
-    'nav.myPortal': 'My Portal',
-    'nav.shomaj': 'Shomaj Community',
-    'nav.about': 'About Us',
-    'nav.adminPanel': 'Admin Panel',
+    'nav.myPortal': 'Portal',
+    'nav.shomaj': 'Shomaj',
+    'nav.about': 'About',
+    'nav.adminPanel': 'Admin',
     'nav.signOut': 'Sign Out',
     'nav.signIn': 'Sign In',
     'nav.home': 'Home',
+    'nav.language': 'বাংলা',
+    'nav.backToPortal': 'Back to Portal',
+    'nav.notifications': 'View notifications',
+    'nav.toggleTheme': 'Toggle theme',
     'common.welcome': 'Hi, {name}',
     'common.logoSubtitle': 'Digital Union Parishad',
     'common.allRightsReserved': 'All rights reserved.',
     'common.developedFor': 'Digital Services Platform for Rural Communities',
     'common.searchPlaceholder': 'Search services, events, NGOs, announcements… (Ctrl+K)',
+    'common.search': 'Search',
+    'common.signOut': 'Sign Out',
+    'admin.dashboard': 'Dashboard', 'admin.applications': 'Applications', 'admin.payments': 'Payments', 'admin.complaints': 'Complaints',
+    'admin.users': 'Users', 'admin.announcements': 'Announcements', 'admin.ngos': 'NGOs', 'admin.emergency': 'Emergency',
+    'admin.events': 'Events', 'admin.surveys': 'Surveys', 'admin.projects': 'Projects', 'admin.agriculture': 'Agriculture',
+    'admin.appointments': 'Appointments', 'admin.services': 'Services', 'admin.auditLogs': 'Audit Logs', 'admin.settings': 'Settings',
     
     // Auth & Register
     'auth.login': 'Sign In to PolliBondhu',
+    'auth.backToPortal': 'Back to Portal',
+    'auth.loginDescription': 'Enter your credentials to manage services and community feeds.',
+    'auth.phonePlaceholder': 'e.g. 01712345678',
+    'auth.passwordPlaceholder': 'Enter password',
+    'auth.signingIn': 'Signing In...',
+    'auth.registerPrompt': "Don't have an account?",
+    'auth.registerHere': 'Register here',
     'auth.phone': 'Phone Number',
     'auth.password': 'Password',
     'auth.loginBtn': 'Sign In',
@@ -71,6 +88,14 @@ const translations: Record<Language, Record<string, string>> = {
     'services.fee': 'Application Fee',
     'services.processingTime': 'Estimated Processing',
     'services.days': 'Days',
+    'services.loading': 'Loading active services directory...',
+    'services.loadError': 'Failed to load union services. Please try again.',
+    'services.noResults': 'No matching active services offered by the Union Parishad.',
+    'services.feeLabel': 'Fee / ফি:',
+    'services.processingLabel': 'Processing / সময়সীমা:',
+    'services.free': 'Free / বিনামূল্যে',
+    'services.instant': 'Instant / তাৎক্ষণিক',
+    'services.applyNow': 'Apply Now / আবেদন করুন',
 
     // Shomaj Community
     'shomaj.title': 'Shomaj Ward Forum',
@@ -103,21 +128,38 @@ const translations: Record<Language, Record<string, string>> = {
   bn: {
     // Navigation & Common Layouts
     'nav.services': 'সেবাসমূহ',
-    'nav.myPortal': 'আমার পোর্টাল',
-    'nav.shomaj': 'সমাজ কমিউনিটি',
-    'nav.about': 'আমাদের সম্পর্কে',
-    'nav.adminPanel': 'অ্যাডমিন প্যানেল',
+    'nav.myPortal': 'পোর্টাল',
+    'nav.shomaj': 'সমাজ',
+    'nav.about': 'সম্পর্কে',
+    'nav.adminPanel': 'অ্যাডমিন',
     'nav.signOut': 'লগ আউট',
     'nav.signIn': 'লগ ইন',
     'nav.home': 'হোম',
+    'nav.language': 'English',
+    'nav.backToPortal': 'পোর্টালে ফিরে যান',
+    'nav.notifications': 'বিজ্ঞপ্তি দেখুন',
+    'nav.toggleTheme': 'থিম পরিবর্তন করুন',
     'common.welcome': 'স্বাগতম, {name}',
     'common.logoSubtitle': 'ডিজিটাল ইউনিয়ন পরিষদ',
     'common.allRightsReserved': 'সর্বস্বত্ব সংরক্ষিত।',
     'common.developedFor': 'গ্রামীণ জনগণের জন্য ডিজিটাল সেবা প্ল্যাটফর্ম',
     'common.searchPlaceholder': 'সেবা, ইভেন্ট, এনজিও, ঘোষণা খুঁজুন… (Ctrl+K)',
+    'common.search': 'অনুসন্ধান',
+    'common.signOut': 'লগ আউট',
+    'admin.dashboard': 'ড্যাশবোর্ড', 'admin.applications': 'আবেদনসমূহ', 'admin.payments': 'পেমেন্ট', 'admin.complaints': 'অভিযোগসমূহ',
+    'admin.users': 'ব্যবহারকারী', 'admin.announcements': 'ঘোষণা', 'admin.ngos': 'এনজিও', 'admin.emergency': 'জরুরি যোগাযোগ',
+    'admin.events': 'ইভেন্ট', 'admin.surveys': 'জরিপ', 'admin.projects': 'প্রকল্প', 'admin.agriculture': 'কৃষি',
+    'admin.appointments': 'অ্যাপয়েন্টমেন্ট', 'admin.services': 'সেবাসমূহ', 'admin.auditLogs': 'অডিট লগ', 'admin.settings': 'সেটিংস',
     
     // Auth & Register
     'auth.login': 'পল্লীবন্ধুতে লগ ইন করুন',
+    'auth.backToPortal': 'পোর্টালে ফিরে যান',
+    'auth.loginDescription': 'সেবা ও সমাজ কমিউনিটি পরিচালনা করতে আপনার তথ্য দিন।',
+    'auth.phonePlaceholder': 'উদাহরণ: ০১৭১২৩৪৫৬৭৮',
+    'auth.passwordPlaceholder': 'পাসওয়ার্ড দিন',
+    'auth.signingIn': 'লগ ইন হচ্ছে...',
+    'auth.registerPrompt': 'আপনার কি অ্যাকাউন্ট নেই?',
+    'auth.registerHere': 'এখানে নিবন্ধন করুন',
     'auth.phone': 'মোবাইল নম্বর',
     'auth.password': 'পাসওয়ার্ড',
     'auth.loginBtn': 'লগ ইন করুন',
@@ -161,6 +203,14 @@ const translations: Record<Language, Record<string, string>> = {
     'services.fee': 'আবেদন ফি',
     'services.processingTime': 'আনুমানিক সময়',
     'services.days': 'দিন',
+    'services.loading': 'সেবার তালিকা লোড হচ্ছে...',
+    'services.loadError': 'সেবার তালিকা লোড করা যায়নি। আবার চেষ্টা করুন।',
+    'services.noResults': 'ইউনিয়ন পরিষদের কোনো সেবা পাওয়া যায়নি।',
+    'services.feeLabel': 'ফি:',
+    'services.processingLabel': 'সময়সীমা:',
+    'services.free': 'বিনামূল্যে',
+    'services.instant': 'তাৎক্ষণিক',
+    'services.applyNow': 'আবেদন করুন',
 
     // Shomaj Community
     'shomaj.title': 'সমাজ ওয়ার্ড ফোরাম',
@@ -210,8 +260,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     document.documentElement.setAttribute('lang', language);
   }, [language]);
 
-  const t = (key: string): string => {
-    return translations[language][key] || translations['en'][key] || key;
+  const t = (key: string, variables?: Record<string, string | number>): string => {
+    const template = translations[language][key] || translations.en[key] || key;
+    return variables
+      ? template.replace(/\{(\w+)\}/g, (_, variable: string) => String(variables[variable] ?? `{${variable}}`))
+      : template;
   };
 
   return (

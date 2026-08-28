@@ -14,7 +14,13 @@ import {
   HelpCircle, 
   Activity, 
   CreditCard, 
-  ShieldAlert 
+  ShieldAlert,
+  BarChart3,
+  CalendarDays,
+  Megaphone,
+  HeartHandshake,
+  Landmark,
+  ArrowRight
 } from 'lucide-react';
 import { apiClient } from './api/client';
 import { AuthProvider, useAuth } from './components/auth/AuthContext';
@@ -24,13 +30,8 @@ import { Login } from './components/auth/Login';
 import { Register } from './components/auth/Register';
 import { 
   StatCard, 
-  DataTable, 
   Search, 
-  Filters, 
-  Pagination, 
-  Drawer, 
   StatusBadge, 
-  ConfirmationDialog,
   UserManagement,
   ServiceBuilder,
   ServiceManagement,
@@ -45,11 +46,24 @@ import {
   EmergencyContactManagement,
   EventManagement,
   SurveyManagement,
-  ProjectManagement
+  ProjectManagement,
+  AuditLogManagement
 } from './components/admin';
 import { ShomajFeed } from './components/shomaj';
-import { ServicesDirectory, MyApplications, VerifyCertificate, CitizenAnnouncements, CitizenPortal } from './components/services';
-import { GlobalSearch } from './components/common';
+import { ServicesDirectory, VerifyCertificate, CitizenAnnouncements, CitizenPortal } from './components/services';
+import { GlobalSearch, LanguageProvider } from './components/common';
+
+interface LandingWeather {
+  temp_c: number;
+  condition_en: string;
+  condition_bn: string;
+  humidity: number;
+  wind_kph: number;
+  rain_probability: number;
+  is_suitable_for_harvesting: boolean;
+  updated_at: string;
+  is_fallback?: boolean;
+}
 
 // Create a central QueryClient
 const queryClient = new QueryClient({
@@ -65,9 +79,10 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <Router>
-          <GlobalSearch />
-          <Routes>
+        <LanguageProvider>
+          <Router>
+            <GlobalSearch />
+            <Routes>
             {/* Public / Citizen Routes */}
             <Route path="/" element={<CitizenLayout><LandingPage /></CitizenLayout>} />
             <Route path="/services" element={<CitizenLayout><ServicesDirectory /></CitizenLayout>} />
@@ -92,13 +107,14 @@ export default function App() {
               }
             />
             <Route path="/verify-certificate" element={<CitizenLayout><VerifyCertificate /></CitizenLayout>} />
-            <Route path="/about" element={<CitizenLayout><PlaceholderPage title="About PolliBondhu" /></CitizenLayout>} />
+            <Route path="/about" element={<CitizenLayout><AboutPage /></CitizenLayout>} />
 
             {/* Auth Portals */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
             {/* Admin routes wrapped in AdminLayout and ProtectedRoute guards */}
+            <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
             <Route
               path="/admin/dashboard"
               element={
@@ -191,7 +207,7 @@ export default function App() {
               path="/admin/audits"
               element={
                 <ProtectedRoute requiredPermission="audit:read_union">
-                  <AdminLayout><PlaceholderPage title="Security Audit Logs" isAdmin /></AdminLayout>
+                  <AdminLayout><AuditLogManagement /></AdminLayout>
                 </ProtectedRoute>
               }
             />
@@ -235,8 +251,9 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-          </Routes>
-        </Router>
+            </Routes>
+          </Router>
+        </LanguageProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
@@ -254,7 +271,7 @@ function LandingPage() {
   });
 
   // Query weather if authenticated
-  const { data: weather, isLoading: weatherLoading } = useQuery({
+  const { data: weather = null, isLoading: weatherLoading } = useQuery<LandingWeather | null>({
     queryKey: ['landing-weather'],
     queryFn: () => apiClient.get('/weather'),
     enabled: isAuthenticated
@@ -384,200 +401,125 @@ function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: stri
   );
 }
 
-interface ApplicationActivity {
-  id: string;
-  citizenName: string;
-  serviceName: string;
-  submissionDate: string;
-  status: string;
-  statusType: 'success' | 'warning' | 'danger' | 'info' | 'neutral';
-}
-
-const mockActivities: ApplicationActivity[] = [
-  { id: 'APP-1024', citizenName: 'Rahim Uddin', serviceName: 'Birth Registration Certificate', submissionDate: '2026-08-26', status: 'Pending Review', statusType: 'warning' },
-  { id: 'APP-1023', citizenName: 'Kalam Ahmed', serviceName: 'Trade License Renewal', submissionDate: '2026-08-25', status: 'Approved', statusType: 'success' },
-  { id: 'APP-1022', citizenName: 'Jahanara Begum', serviceName: 'Citizenship Certificate', submissionDate: '2026-08-25', status: 'In Process', statusType: 'info' },
-  { id: 'APP-1021', citizenName: 'Karim Ullah', serviceName: 'Land Use Clearance Certificate', submissionDate: '2026-08-24', status: 'Rejected', statusType: 'danger' },
-];
-
-function AdminDashboard() {
-  const [searchVal, setSearchVal] = useState('');
-  const [filterVal, setFilterVal] = useState('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedActivity, setSelectedActivity] = useState<ApplicationActivity | null>(null);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-
-  // Filter activities based on search & drop downs
-  const filteredActivities = mockActivities.filter((act) => {
-    const matchesSearch =
-      act.citizenName.toLowerCase().includes(searchVal.toLowerCase()) ||
-      act.id.toLowerCase().includes(searchVal.toLowerCase()) ||
-      act.serviceName.toLowerCase().includes(searchVal.toLowerCase());
-
-    const matchesStatus =
-      filterVal === 'all' ||
-      (filterVal === 'pending' && act.statusType === 'warning') ||
-      (filterVal === 'approved' && act.statusType === 'success') ||
-      (filterVal === 'rejected' && act.statusType === 'danger');
-
-    return matchesSearch && matchesStatus;
-  });
-
-  const columns = [
-    { header: 'ID', accessor: 'id' as const },
-    { header: 'Citizen Name', accessor: 'citizenName' as const },
-    { header: 'Service Requested', accessor: 'serviceName' as const },
-    { header: 'Submission Date', accessor: 'submissionDate' as const },
-    {
-      header: 'Status',
-      accessor: (row: ApplicationActivity) => (
-        <StatusBadge status={row.status} type={row.statusType} />
-      ),
-    },
+function AboutPage() {
+  const principles = [
+    { icon: <Landmark size={20} />, title: 'Local-first governance', text: 'A clear digital front door for Union Parishad services, information, and accountability.' },
+    { icon: <HeartHandshake size={20} />, title: 'Made for every citizen', text: 'Bilingual content and straightforward workflows keep essential services approachable.' },
+    { icon: <Shield size={20} />, title: 'Trust by design', text: 'Verified certificates, transparent application tracking, and role-based administration.' }
   ];
 
   return (
+    <div className="container about-page page-shell">
+      <section className="about-hero">
+        <div className="about-hero-copy">
+          <span className="about-eyebrow">ABOUT POLLIBONDHU</span>
+          <h2>Digital services with a local heartbeat.</h2>
+          <p>PolliBondhu brings everyday Union Parishad services into one dependable, bilingual place for citizens, officers, and the communities they serve.</p>
+          <Link to="/services" className="btn btn-primary">Explore services <ArrowRight size={16} /></Link>
+        </div>
+        <div className="about-hero-mark" aria-hidden="true"><Landmark size={64} /></div>
+      </section>
+
+      <section className="about-principles" aria-label="PolliBondhu principles">
+        {principles.map((principle) => (
+          <article className="about-principle card" key={principle.title}>
+            <div className="about-principle-icon">{principle.icon}</div>
+            <h3>{principle.title}</h3>
+            <p>{principle.text}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="about-story">
+        <div>
+          <span className="about-eyebrow">ONE CONNECTED PLATFORM</span>
+          <h3>From application to outcome, without the runaround.</h3>
+        </div>
+        <div className="about-story-copy">
+          <p>Citizens can discover services, submit forms, follow progress, make manual MFS payments, and verify certificates. Parishad teams get focused tools to review applications, publish updates, manage community programs, and keep records moving.</p>
+          <p className="about-bangla">পল্লীবন্ধু নাগরিক ও পরিষদের মধ্যে সহজ, স্বচ্ছ এবং নির্ভরযোগ্য ডিজিটাল যোগাযোগ তৈরি করে।</p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+interface AnalyticsOverview {
+  total_citizens: number;
+  applications: number;
+  pending_applications: number;
+  payments: number;
+  complaints: number;
+  announcements: number;
+  appointments: number;
+  recent_applications: Array<{
+    id: string;
+    tracking_id: string | null;
+    citizen_name: string;
+    service_name: string;
+    status: string;
+    created_at: string;
+  }>;
+}
+
+interface ServiceAnalyticsItem { service_id: string; title_en: string; title_bn: string; applications: number; pending_applications: number; issued_applications: number; revenue: number; is_active: boolean; }
+interface GroupedAnalytics { key: string; count: number; }
+interface ComplaintAnalytics { total: number; by_status: GroupedAnalytics[]; by_category: GroupedAnalytics[]; by_priority: GroupedAnalytics[]; }
+interface WardAnalyticsItem { ward_number: number; citizens: number; applications: number; complaints: number; appointments: number; posts: number; }
+interface EngagementAnalytics { posts: number; likes: number; comments: number; bookmarks: number; active_citizens: number; participation_rate: number; }
+
+function AdminDashboard() {
+  const [searchVal, setSearchVal] = useState('');
+  const overviewQuery = useQuery<AnalyticsOverview>({ queryKey: ['admin-analytics-overview'], queryFn: () => apiClient.get('/analytics/overview'), refetchInterval: 30000 });
+  const servicesQuery = useQuery<ServiceAnalyticsItem[]>({ queryKey: ['admin-analytics-services'], queryFn: () => apiClient.get('/analytics/services'), refetchInterval: 30000 });
+  const complaintsQuery = useQuery<ComplaintAnalytics>({ queryKey: ['admin-analytics-complaints'], queryFn: () => apiClient.get('/analytics/complaints'), refetchInterval: 30000 });
+  const wardsQuery = useQuery<WardAnalyticsItem[]>({ queryKey: ['admin-analytics-wards'], queryFn: () => apiClient.get('/analytics/wards'), refetchInterval: 30000 });
+  const engagementQuery = useQuery<EngagementAnalytics>({ queryKey: ['admin-analytics-engagement'], queryFn: () => apiClient.get('/analytics/engagement'), refetchInterval: 30000 });
+  const overview = overviewQuery.data;
+  const filteredActivities = (overview?.recent_applications || []).filter((activity) => `${activity.tracking_id || activity.id} ${activity.citizen_name} ${activity.service_name}`.toLowerCase().includes(searchVal.toLowerCase()));
+  const statusType = (status: string): 'success' | 'warning' | 'danger' | 'info' => {
+    if (status === 'Approved' || status === 'Issued') return 'success';
+    if (status === 'Rejected' || status === 'Payment Rejected') return 'danger';
+    if (status === 'Submitted' || status.includes('Pending') || status === 'Under Review') return 'warning';
+    return 'info';
+  };
+
+  return (
     <PageLayout title="Parishad Management Overview">
-      {/* Metric Cards Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-        <StatCard title="Total Applications" value="1,248" change="+14.2%" changeType="positive" icon={<FileText size={20} />} />
-        <StatCard title="Pending Payments" value="24" change="-8.1%" changeType="negative" icon={<CreditCard size={20} />} />
-        <StatCard title="Active Complaints" value="12" change="No change" changeType="neutral" icon={<ShieldAlert size={20} />} />
-        <StatCard title="Registered Citizens" value="8,940" change="+4.6%" changeType="positive" icon={<Users size={20} />} />
+      {overviewQuery.isLoading ? <div className="card" style={{ textAlign: 'center' }}>Loading live analytics...</div> : overviewQuery.error ? <div className="card" style={{ color: 'var(--danger)' }}>Analytics unavailable. Refresh to try again.</div> : <>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+        <StatCard title="Citizens" value={String(overview?.total_citizens ?? 0)} change="Live total" changeType="neutral" icon={<Users size={20} />} />
+        <StatCard title="Applications" value={String(overview?.applications ?? 0)} change={`${overview?.pending_applications ?? 0} pending`} changeType="neutral" icon={<FileText size={20} />} />
+        <StatCard title="Payments" value={String(overview?.payments ?? 0)} change="Live total" changeType="neutral" icon={<CreditCard size={20} />} />
+        <StatCard title="Complaints" value={String(overview?.complaints ?? 0)} change="Live total" changeType="neutral" icon={<ShieldAlert size={20} />} />
+        <StatCard title="Announcements" value={String(overview?.announcements ?? 0)} change="Live total" changeType="neutral" icon={<Megaphone size={20} />} />
+        <StatCard title="Appointments" value={String(overview?.appointments ?? 0)} change="Live total" changeType="neutral" icon={<CalendarDays size={20} />} />
       </div>
 
-      {/* Interactive Table Shell */}
-      <div className="card" style={{ padding: '1.75rem', border: '1px solid var(--surface-border)', backgroundColor: 'var(--surface)' }}>
+      <div className="card dashboard-analytics-panel" style={{ padding: '1.5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
-            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.25rem', fontFamily: 'var(--font-heading)' }}>
-              Recent Applications Log
-            </h3>
-            <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', margin: 0 }}>
-              Live audit stream of service submissions and verification requests.
-            </p>
+            <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.25rem' }}>Recent Applications</h3>
+            <p style={{ fontSize: '0.875rem', margin: 0 }}>Live records from the application register.</p>
           </div>
-          
-          {/* Search and Filters */}
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
-            <Search value={searchVal} onChange={setSearchVal} placeholder="Search log..." />
-            <Filters
-              value={filterVal}
-              onChange={setFilterVal}
-              options={[
-                { label: 'All Statuses', value: 'all' },
-                { label: 'Pending Only', value: 'pending' },
-                { label: 'Approved Only', value: 'approved' },
-                { label: 'Rejected Only', value: 'rejected' },
-              ]}
-            />
-          </div>
+          <Search value={searchVal} onChange={setSearchVal} placeholder="Search recent applications..." />
         </div>
-
-        {/* Data Table */}
-        <DataTable
-          columns={columns}
-          data={filteredActivities}
-          onRowClick={(row) => setSelectedActivity(row)}
-          emptyMessage="No applications match the search/filter criteria."
-        />
-
-        {/* Pagination */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={1}
-          onPageChange={setCurrentPage}
-          totalItems={filteredActivities.length}
-          itemsPerPage={10}
-        />
+        <div style={{ overflowX: 'auto' }}><table className="data-table"><thead><tr><th>Reference</th><th>Citizen</th><th>Service</th><th>Status</th><th>Date</th></tr></thead><tbody>{filteredActivities.map((activity) => <tr key={activity.id}><td>{activity.tracking_id || activity.id.slice(0, 8)}</td><td>{activity.citizen_name}</td><td>{activity.service_name}</td><td><StatusBadge status={activity.status} type={statusType(activity.status)} /></td><td>{new Date(activity.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{filteredActivities.length === 0 && <p style={{ textAlign: 'center', padding: '1.5rem' }}>No live applications found.</p>}</div>
       </div>
 
-      {/* Slide-over Drawer for Application Details */}
-      <Drawer
-        isOpen={!!selectedActivity}
-        onClose={() => setSelectedActivity(null)}
-        title="Application Details"
-        width="440px"
-      >
-        {selectedActivity && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {/* Header Status Badge */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Reference: {selectedActivity.id}
-              </span>
-              <StatusBadge status={selectedActivity.status} type={selectedActivity.statusType} />
-            </div>
-
-            {/* Details Fields */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase' }}>
-                  Citizen Applicant
-                </label>
-                <p style={{ margin: '0.125rem 0 0', fontWeight: 600, color: 'var(--text-primary)' }}>
-                  {selectedActivity.citizenName}
-                </p>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase' }}>
-                  Service Module
-                </label>
-                <p style={{ margin: '0.125rem 0 0', fontWeight: 500, color: 'var(--text-secondary)' }}>
-                  {selectedActivity.serviceName}
-                </p>
-              </div>
-
-              <div>
-                <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase' }}>
-                  Submission Timeline
-                </label>
-                <p style={{ margin: '0.125rem 0 0', fontWeight: 500, color: 'var(--text-secondary)' }}>
-                  {selectedActivity.submissionDate} (Online Submission)
-                </p>
-              </div>
-            </div>
-
-            <div style={{ borderTop: '1px solid var(--surface-border)', paddingTop: '1.5rem', marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-              {selectedActivity.statusType === 'warning' && (
-                <button
-                  onClick={() => setIsConfirmOpen(true)}
-                  className="btn btn-primary"
-                  style={{ width: '100%', paddingBlock: '0.75rem' }}
-                >
-                  Quick Approve Application
-                </button>
-              )}
-              <button
-                onClick={() => setSelectedActivity(null)}
-                className="btn btn-secondary"
-                style={{ width: '100%', paddingBlock: '0.75rem' }}
-              >
-                Close Panel
-              </button>
-            </div>
-          </div>
-        )}
-      </Drawer>
-
-      {/* Confirmation Dialog Demo */}
-      <ConfirmationDialog
-        isOpen={isConfirmOpen}
-        onClose={() => setIsConfirmOpen(false)}
-        onConfirm={() => {
-          if (selectedActivity) {
-            selectedActivity.status = 'Approved';
-            selectedActivity.statusType = 'success';
-          }
-          setSelectedActivity(null);
-        }}
-        title="Approve Application?"
-        message="Are you sure you want to instantly approve this service application? The system will digitally sign the generated certificate."
-        confirmLabel="Approve Certificate"
-      />
+      <div className="dashboard-analytics-grid">
+        <AnalyticsListPanel title="Service analytics" icon={<BarChart3 size={18} />} items={servicesQuery.data?.map(service => ({ label: service.title_en, value: `${service.applications} applications`, meta: `${service.pending_applications} pending · ৳${service.revenue.toLocaleString()}` })) || []} loading={servicesQuery.isLoading} />
+        <AnalyticsListPanel title="Complaint analytics" icon={<ShieldAlert size={18} />} items={complaintsQuery.data?.by_status.map(item => ({ label: item.key.replaceAll('_', ' '), value: `${item.count}`, meta: 'complaints' })) || []} loading={complaintsQuery.isLoading} />
+        <AnalyticsListPanel title="Citizen engagement" icon={<Users size={18} />} items={engagementQuery.data ? [{ label: 'Active citizens', value: String(engagementQuery.data.active_citizens), meta: `${engagementQuery.data.participation_rate}% participation` }, { label: 'Community posts', value: String(engagementQuery.data.posts), meta: `${engagementQuery.data.comments} comments · ${engagementQuery.data.likes} likes` }] : []} loading={engagementQuery.isLoading} />
+        <AnalyticsListPanel title="Ward activity" icon={<Landmark size={18} />} items={wardsQuery.data?.filter(ward => ward.citizens || ward.applications || ward.complaints || ward.posts).map(ward => ({ label: `Ward ${ward.ward_number}`, value: `${ward.citizens} citizens`, meta: `${ward.applications} applications · ${ward.complaints} complaints` })) || []} loading={wardsQuery.isLoading} />
+      </div>
+      </>}
     </PageLayout>
   );
+}
+
+function AnalyticsListPanel({ title, icon, items, loading }: { title: string; icon: React.ReactNode; items: Array<{ label: string; value: string; meta: string }>; loading: boolean }) {
+  return <section className="card analytics-list-panel"><div className="section-heading"><h3>{icon} {title}</h3></div>{loading ? <p>Loading...</p> : items.length === 0 ? <p>No recorded data.</p> : items.slice(0, 6).map(item => <div className="analytics-list-row" key={`${item.label}-${item.value}`}><strong>{item.label}</strong><span>{item.value}</span><small>{item.meta}</small></div>)}</section>;
 }
 
 function PlaceholderPage({ title, isAdmin = false }: { title: string; isAdmin?: boolean }) {

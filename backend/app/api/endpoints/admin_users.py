@@ -15,6 +15,7 @@ from app.schemas.admin_users import (
     UserUpdateRole,
     UserUpdateStatus,
 )
+from app.services.audit import record_audit
 
 router = APIRouter()
 
@@ -121,7 +122,9 @@ def update_user_role(
             code="SUPER_ADMIN_PROTECTED",
         )
 
+    previous_role = user.role
     user.role = payload.role
+    record_audit(db, current_user, "USER_ROLE_UPDATED", "User", user.id, {"previous_role": previous_role, "new_role": payload.role})
     db.commit()
     db.refresh(user)
     return user
@@ -160,6 +163,7 @@ def update_user_status(
         )
 
     user.is_blocked = payload.is_blocked
+    record_audit(db, current_user, "USER_STATUS_UPDATED", "User", user.id, {"is_blocked": payload.is_blocked})
     db.commit()
     db.refresh(user)
     return user

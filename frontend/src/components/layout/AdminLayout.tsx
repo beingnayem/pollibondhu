@@ -14,9 +14,7 @@ import {
   Bell, 
   User as UserIcon, 
   ChevronDown, 
-  Info,
   AlertTriangle,
-  CheckCircle,
   Users,
   Megaphone,
   MessageSquare,
@@ -32,7 +30,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { openGlobalSearch } from '../common';
+import { openGlobalSearch, useLanguage } from '../common';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -52,6 +50,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   
   // Responsive sidebar toggles
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -64,7 +63,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   
   const queryClient = useQueryClient();
 
-  const { data: dbNotifications = [], refetch: refetchNotifications } = useQuery<any[]>({
+  const { data: dbNotifications = [] } = useQuery<any[]>({
     queryKey: ['notifications'],
     queryFn: () => apiClient.get('/notifications'),
     refetchInterval: 15000,
@@ -90,15 +89,20 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
   // Dark/Light Theme State
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const savedTheme = localStorage.getItem('color-scheme');
+    return savedTheme === 'dark' || savedTheme === 'light'
+      ? savedTheme
+      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   });
 
   useEffect(() => {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.style.colorScheme = 'dark';
       localStorage.setItem('color-scheme', 'dark');
     } else {
       document.documentElement.removeAttribute('data-theme');
+      document.documentElement.style.colorScheme = 'light';
       localStorage.setItem('color-scheme', 'light');
     }
   }, [theme]);
@@ -147,22 +151,22 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const unreadCount = dbNotifications.filter((n: any) => !n.is_read).length;
 
   const navItems = [
-    { label: 'Dashboard', path: '/admin/dashboard', icon: <LayoutDashboard size={20} /> },
-    { label: 'Applications', path: '/admin/applications', icon: <FileText size={20} />, permission: 'service:review' },
-    { label: 'Payments', path: '/admin/payments', icon: <CreditCard size={20} />, permission: 'payment:verify' },
-    { label: 'Complaints', path: '/admin/complaints', icon: <MessageSquare size={20} />, permission: 'complaint:classify' },
-    { label: 'Users', path: '/admin/users', icon: <Users size={20} />, permission: 'user:manage_staff' },
-    { label: 'Announcements', path: '/admin/announcements', icon: <Megaphone size={20} />, permission: 'content:manage_announcements' },
-    { label: 'NGOs', path: '/admin/ngos', icon: <Building2 size={20} />, permission: 'content:manage_directories' },
-    { label: 'Emergency', path: '/admin/emergency-contacts', icon: <Phone size={20} />, permission: 'content:manage_directories' },
-    { label: 'Events', path: '/admin/events', icon: <Calendar size={20} />, permission: 'content:manage_directories' },
-    { label: 'Surveys', path: '/admin/surveys', icon: <BarChart3 size={20} />, permission: 'content:manage_surveys' },
-    { label: 'Projects', path: '/admin/projects', icon: <Building size={20} />, permission: 'project:update' },
-    { label: 'Agriculture', path: '/admin/agriculture', icon: <Sprout size={20} />, permission: 'agri:publish_advisory' },
-    { label: 'Appointments', path: '/admin/appointments', icon: <CalendarDays size={20} />, permission: 'agri:manage_slots' },
-    { label: 'Services', path: '/admin/services', icon: <Settings size={20} />, permission: 'service:create_schema' },
-    { label: 'Audit Logs', path: '/admin/audits', icon: <ShieldAlert size={20} />, permission: 'audit:read_union' },
-    { label: 'Settings', path: '/admin/settings', icon: <Settings size={20} />, permission: 'system:view_settings' },
+    { label: t('admin.dashboard'), path: '/admin/dashboard', icon: <LayoutDashboard size={20} /> },
+    { label: t('admin.applications'), path: '/admin/applications', icon: <FileText size={20} />, permission: 'service:review' },
+    { label: t('admin.payments'), path: '/admin/payments', icon: <CreditCard size={20} />, permission: 'payment:verify' },
+    { label: t('admin.complaints'), path: '/admin/complaints', icon: <MessageSquare size={20} />, permission: 'complaint:classify' },
+    { label: t('admin.users'), path: '/admin/users', icon: <Users size={20} />, permission: 'user:manage_staff' },
+    { label: t('admin.announcements'), path: '/admin/announcements', icon: <Megaphone size={20} />, permission: 'content:manage_announcements' },
+    { label: t('admin.ngos'), path: '/admin/ngos', icon: <Building2 size={20} />, permission: 'content:manage_directories' },
+    { label: t('admin.emergency'), path: '/admin/emergency-contacts', icon: <Phone size={20} />, permission: 'content:manage_directories' },
+    { label: t('admin.events'), path: '/admin/events', icon: <Calendar size={20} />, permission: 'content:manage_directories' },
+    { label: t('admin.surveys'), path: '/admin/surveys', icon: <BarChart3 size={20} />, permission: 'content:manage_surveys' },
+    { label: t('admin.projects'), path: '/admin/projects', icon: <Building size={20} />, permission: 'project:update' },
+    { label: t('admin.agriculture'), path: '/admin/agriculture', icon: <Sprout size={20} />, permission: 'agri:publish_advisory' },
+    { label: t('admin.appointments'), path: '/admin/appointments', icon: <CalendarDays size={20} />, permission: 'agri:manage_slots' },
+    { label: t('admin.services'), path: '/admin/services', icon: <Settings size={20} />, permission: 'service:create_schema' },
+    { label: t('admin.auditLogs'), path: '/admin/audits', icon: <ShieldAlert size={20} />, permission: 'audit:read_union' },
+    { label: t('admin.settings'), path: '/admin/settings', icon: <Settings size={20} />, permission: 'system:view_settings' },
   ];
 
 
@@ -191,7 +195,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const getBreadcrumbs = () => {
     const parts = location.pathname.split('/').filter(Boolean);
     return parts.map((part, idx) => {
-      const url = `/${parts.slice(0, idx + 1).join('/')}`;
+      const url = part === 'admin'
+        ? '/admin/dashboard'
+        : `/${parts.slice(0, idx + 1).join('/')}`;
       const isLast = idx === parts.length - 1;
       const formattedLabel = part.charAt(0).toUpperCase() + part.slice(1);
       
@@ -249,7 +255,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       </div>
 
       {/* Navigation List */}
-      <nav style={{ padding: '1.5rem 0.75rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
+      <nav className="admin-sidebar-nav" style={{ padding: '1.5rem 0.75rem', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
         {allowedNavItems.map((item) => {
           const isActive = location.pathname === item.path;
           return (
@@ -279,7 +285,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       </nav>
 
       {/* Sidebar Footer Controls */}
-      <div style={{
+      <div className="admin-sidebar-footer" style={{
         padding: '1.25rem 0.75rem',
         borderTop: '1px solid var(--surface-border)',
         display: 'flex',
@@ -325,10 +331,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   );
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', backgroundColor: 'var(--background)' }}>
+    <div className="admin-app-shell" style={{ minHeight: '100vh', display: 'flex', backgroundColor: 'var(--background)' }}>
       {/* 1. Desktop Sticky Sidebar */}
       {!isMobile && (
-        <aside style={{
+        <aside className="admin-sidebar" style={{
           width: isSidebarOpen ? '260px' : '80px',
           backgroundColor: 'var(--surface)',
           borderRight: '1px solid var(--surface-border)',
@@ -337,7 +343,8 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           top: 0,
           height: '100vh',
           zIndex: 40,
-          flexShrink: 0
+          flexShrink: 0,
+          overflow: 'hidden'
         }}>
           {renderSidebarContent()}
         </aside>
@@ -359,7 +366,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             }}
           />
           {/* Absolute Drawer Panel */}
-          <aside style={{
+          <aside className="admin-sidebar admin-sidebar-mobile" style={{
             position: 'fixed',
             left: 0,
             top: 0,
@@ -368,6 +375,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             backgroundColor: 'var(--surface)',
             boxShadow: 'var(--shadow-lg)',
             zIndex: 999,
+            overflow: 'hidden',
             animation: 'slideIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards'
           }}>
             {/* Close Button in Mobile Drawer Header */}
@@ -392,10 +400,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       )}
 
       {/* 3. Main Frame Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="admin-frame" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         
         {/* Sticky Header */}
-        <header className="glass" style={{
+        <header className="glass app-header" style={{
           height: '64px',
           borderBottom: '1px solid var(--surface-border)',
           display: 'flex',
@@ -418,6 +426,16 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           
           {/* Actions: Notifications & User Profile Menus */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+
+            <button
+              type="button"
+              className="btn btn-ghost language-switcher"
+              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+              aria-label={t('nav.language')}
+              title={t('nav.language')}
+            >
+              {language === 'en' ? 'বাংলা' : 'EN'}
+            </button>
 
             {/* Global Search Trigger */}
             <button
@@ -735,7 +753,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         </div>
 
         {/* Scrollable Panel Area */}
-        <main style={{ flex: 1, padding: '2rem 1.5rem', overflowY: 'auto' }}>
+        <main className="admin-main" style={{ flex: 1, padding: '2rem 1.5rem', overflowY: 'auto' }}>
           {children}
         </main>
       </div>

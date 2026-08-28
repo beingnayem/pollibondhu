@@ -14,6 +14,7 @@ from app.models.union import Union
 from app.models.application import ServiceApplication, ApplicationStatusHistory
 from app.models.payment import Payment
 from app.services.notification import notification_service
+from app.services.audit import record_audit
 from app.core.permissions import Permission, Role
 from app.core.exceptions import ValidationError, PermissionDeniedError, ObjectNotFoundError
 from app.schemas.payment import PaymentCreate, PaymentVerificationRequest, PaymentResponse
@@ -391,6 +392,7 @@ def verify_payment_transaction(
             redirect_url="/my-portal"
         )
 
+    record_audit(db, current_user, "PAYMENT_VERIFIED" if target_payment_status == "VERIFIED" else "PAYMENT_REJECTED", "Payment", payment.id, {"status": target_payment_status, "amount": str(payment.amount), "method": payment.method, "transaction_id": payment.transaction_id, "rejection_reason": payload.rejection_reason})
     db.commit()
     db.refresh(payment)
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { 
   Search as SearchIcon, 
   FileText, 
@@ -11,6 +12,7 @@ import {
 import { apiClient } from '../../api/client';
 import { ServiceFormRenderer } from './ServiceFormRenderer';
 import { useAuth } from '../auth/AuthContext';
+import { useLanguage } from '../common';
 
 interface ServiceItem {
   id: string;
@@ -27,6 +29,16 @@ export function ServicesDirectory() {
   const [activeForm, setActiveForm] = useState<ServiceItem | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const { user } = useAuth();
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+
+  const handleApply = (service: ServiceItem) => {
+    if (!user) {
+      navigate('/login', { state: { from: { pathname: '/services' } } });
+      return;
+    }
+    setActiveForm(service);
+  };
 
   const handleSaveDraft = (values: Record<string, any>) => {
     if (!user || !activeForm) return;
@@ -103,7 +115,7 @@ export function ServicesDirectory() {
   }
 
   return (
-    <div className="container" style={{ paddingBlock: '3rem' }}>
+    <div className="container services-page" style={{ paddingBlock: '3rem' }}>
       
       {showSuccess && (
         <div className="card" style={{
@@ -129,10 +141,10 @@ export function ServicesDirectory() {
       {/* Directory Title Banner */}
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <h2 style={{ fontSize: '2.25rem', fontWeight: 800, margin: 0, fontFamily: 'var(--font-heading)' }}>
-          Citizen Service Directory
+          {t('services.title')}
         </h2>
         <p style={{ fontSize: '1.125rem', color: 'var(--text-secondary)', margin: '0.5rem 0 2rem' }}>
-          ইউনিয়ন পরিষদ নাগরিক সেবা ডিরেক্টরি
+          {t('services.subtitle')}
         </p>
 
         {/* Directory Search */}
@@ -144,7 +156,7 @@ export function ServicesDirectory() {
             type="text"
             value={searchVal}
             onChange={(e) => setSearchVal(e.target.value)}
-            placeholder="Search service title... / সেবা খুঁজুন..."
+            placeholder={t('services.searchPlaceholder')}
             className="input-field"
             style={{ paddingLeft: '2.75rem', borderRadius: 'var(--radius-lg)' }}
           />
@@ -154,7 +166,7 @@ export function ServicesDirectory() {
       {isLoading && (
         <div style={{ textAlign: 'center', padding: '4rem 0' }}>
           <div className="spinner" style={{ marginInline: 'auto', marginBottom: '1rem' }} />
-          <p style={{ color: 'var(--text-tertiary)' }}>Loading active services directory...</p>
+          <p style={{ color: 'var(--text-tertiary)' }}>{t('services.loading')}</p>
         </div>
       )}
 
@@ -168,28 +180,29 @@ export function ServicesDirectory() {
           marginInline: 'auto',
           border: '1px solid rgba(239, 68, 68, 0.2)'
         }}>
-          <p>Failed to load union services. Please ensure your session is active and try again.</p>
+          <p>{t('services.loadError')}</p>
         </div>
       )}
 
       {services && filteredServices.length === 0 ? (
         <div className="card" style={{ textAlign: 'center', padding: '3rem 0', border: '1px solid var(--surface-border)', maxWidth: '600px', marginInline: 'auto' }}>
           <FileText size={36} style={{ color: 'var(--text-tertiary)', marginBottom: '0.5rem', opacity: 0.5 }} />
-          <p style={{ margin: 0, color: 'var(--text-secondary)' }}>No matching active services offered by the Union Parishad.</p>
+          <p style={{ margin: 0, color: 'var(--text-secondary)' }}>{t('services.noResults')}</p>
         </div>
       ) : (
-        <div style={{
+        <div className="service-grid" style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-          gap: '2rem'
+          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 360px))',
+          justifyContent: 'start',
+          gap: '1.25rem'
         }}>
           {filteredServices.map((service) => (
-            <div key={service.id} className="card" style={{
+            <div key={service.id} className="card service-card" style={{
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
               border: '1px solid var(--surface-border)',
-              padding: '1.75rem',
+              padding: '1.25rem',
               backgroundColor: 'var(--surface)',
               transition: 'all var(--transition-fast)'
             }}
@@ -204,36 +217,36 @@ export function ServicesDirectory() {
             >
               <div>
                 <div style={{
-                  padding: '0.5rem',
+                  padding: '0.45rem',
                   backgroundColor: 'var(--primary-light)',
                   color: 'var(--primary)',
                   borderRadius: 'var(--radius-md)',
                   width: 'fit-content',
-                  marginBottom: '1rem'
+                  marginBottom: '0.75rem'
                 }}>
                   <FileText size={20} />
                 </div>
-                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, margin: 0 }}>{service.title_en}</h3>
-                <h4 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0.125rem 0 1rem', color: 'var(--primary)' }}>{service.title_bn}</h4>
+                <h3 className="service-card-title" style={{ fontSize: '1.15rem', fontWeight: 800, margin: 0 }}>{service.title_en}</h3>
+                <h4 className="service-card-title-bn" style={{ fontSize: '1rem', fontWeight: 700, margin: '0.125rem 0 0.75rem', color: 'var(--primary)' }}>{service.title_bn}</h4>
                 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
+                <div className="service-card-meta" style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
                     <DollarSign size={14} />
-                    <span><strong>Fee / ফি:</strong> {parseFloat(service.fee_amount) > 0 ? `${service.fee_amount} BDT` : 'Free / বিনামূল্যে'}</span>
+                    <span><strong>{t('services.feeLabel')}</strong> {parseFloat(service.fee_amount) > 0 ? `${service.fee_amount} BDT` : t('services.free')}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
                     <Clock size={14} />
-                    <span><strong>Processing / সময়সীমা:</strong> {service.processing_time || 'Instant / তাৎক্ষণিক'}</span>
+                    <span><strong>{t('services.processingLabel')}</strong> {service.processing_time || t('services.instant')}</span>
                   </div>
                 </div>
               </div>
 
               <button 
-                onClick={() => setActiveForm(service)}
+                onClick={() => handleApply(service)}
                 className="btn btn-primary"
                 style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
               >
-                <span>Apply Now / আবেদন করুন</span>
+                <span>{t('services.applyNow')}</span>
                 <ExternalLink size={14} />
               </button>
             </div>

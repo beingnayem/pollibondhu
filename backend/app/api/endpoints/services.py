@@ -11,6 +11,7 @@ from app.core.permissions import Role
 from app.core.exceptions import PermissionDeniedError, ValidationError
 from app.core.errors import ObjectNotFoundError
 from app.schemas.service import ServiceFormCreate, ServiceFormResponse
+from app.services.audit import record_audit
 
 router = APIRouter()
 
@@ -82,6 +83,7 @@ def create_service_schema(
         )
         db.add(step_model)
 
+    record_audit(db, current_user, "SERVICE_CREATED", "ServiceForm", service_form.id, {"title_en": service_form.title_en, "is_active": service_form.is_active})
     db.commit()
     db.refresh(service_form)
     return service_form
@@ -90,7 +92,7 @@ def create_service_schema(
 @router.get("", response_model=list[ServiceFormResponse])
 def get_active_services(
     db: Session = Depends(get_db),
-    current_user: User = Depends(deps.get_current_active_user)
+    current_user: User | None = Depends(deps.get_current_user_optional)
 ) -> Any:
     """
     Retrieves the list of active service forms (citizen-facing).
@@ -211,6 +213,7 @@ def update_service(
             description_bn=step_data.description_bn
         ))
 
+    record_audit(db, current_user, "SERVICE_UPDATED", "ServiceForm", service.id, {"title_en": service.title_en, "is_active": service.is_active})
     db.commit()
     db.refresh(service)
     return service
@@ -234,6 +237,7 @@ def toggle_service_active(
         raise ObjectNotFoundError(message="Service not found.")
 
     service.is_active = not service.is_active
+    record_audit(db, current_user, "SERVICE_STATUS_TOGGLED", "ServiceForm", service.id, {"is_active": service.is_active})
     db.commit()
     db.refresh(service)
     return service

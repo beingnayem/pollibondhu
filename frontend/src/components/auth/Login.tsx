@@ -3,9 +3,11 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { apiClient } from '../../api/client';
 import { LogIn, Phone, Lock, AlertCircle, ArrowLeft } from 'lucide-react';
+import { useLanguage } from '../common';
 
 export function Login() {
   const { login, isAuthenticated } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [phone, setPhone] = useState('');
@@ -57,7 +59,7 @@ export function Login() {
       }}
     >
       <div
-        className="card"
+        className="card auth-card"
         style={{
           width: '100%',
           maxWidth: '440px',
@@ -67,6 +69,9 @@ export function Login() {
           backgroundColor: 'rgba(255, 255, 255, 0.75)',
         }}
       >
+        <button type="button" className="btn btn-ghost auth-language-switcher" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
+          {language === 'en' ? 'বাংলা' : 'EN'}
+        </button>
         {/* Back Link */}
         <Link
           to="/"
@@ -84,7 +89,7 @@ export function Login() {
           onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-secondary)')}
         >
           <ArrowLeft size={16} />
-          Back to Portal
+          {t('auth.backToPortal')}
         </Link>
 
         {/* Header */}
@@ -102,10 +107,10 @@ export function Login() {
             <LogIn size={28} />
           </div>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 0.5rem' }}>
-            Portal Sign In
+            {t('auth.login')}
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
-            Enter your credentials to manage services and community feeds.
+            {t('auth.loginDescription')}
           </p>
         </div>
 
@@ -135,7 +140,7 @@ export function Login() {
           {/* Phone Input */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             <label htmlFor="login_phone" style={{ fontSize: '0.875rem', fontWeight: 500 }}>
-              Phone Number
+              {t('auth.phone')}
             </label>
             <div style={{ position: 'relative' }}>
               <Phone
@@ -151,7 +156,7 @@ export function Login() {
               <input
                 id="login_phone"
                 type="tel"
-                placeholder="e.g. 01712345678"
+                placeholder={t('auth.phonePlaceholder')}
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -170,7 +175,7 @@ export function Login() {
           {/* Password Input */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             <label htmlFor="login_password" style={{ fontSize: '0.875rem', fontWeight: 500 }}>
-              Password
+              {t('auth.password')}
             </label>
             <div style={{ position: 'relative' }}>
               <Lock
@@ -186,7 +191,7 @@ export function Login() {
               <input
                 id="login_password"
                 type="password"
-                placeholder="Enter password"
+                placeholder={t('auth.passwordPlaceholder')}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -217,13 +222,13 @@ export function Login() {
               gap: '0.5rem',
             }}
           >
-            {isSubmitting ? 'Signing In...' : 'Sign In'}
+            {isSubmitting ? t('auth.signingIn') : t('auth.loginBtn')}
           </button>
         </form>
 
         {/* Footer info */}
         <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-          Don't have an account?{' '}
+          {t('auth.registerPrompt')}{' '}
           <Link
             to="/register"
             style={{
@@ -232,7 +237,7 @@ export function Login() {
               textDecoration: 'none',
             }}
           >
-            Register here
+            {t('auth.registerHere')}
           </Link>
         </div>
       </div>

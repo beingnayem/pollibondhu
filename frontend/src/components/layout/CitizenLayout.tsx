@@ -15,7 +15,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../auth/AuthContext';
-import { openGlobalSearch } from '../common';
+import { openGlobalSearch, useLanguage } from '../common';
 
 interface CitizenLayoutProps {
   children: React.ReactNode;
@@ -33,9 +33,13 @@ const getNotificationIcon = (msgEn: string) => {
 
 export function CitizenLayout({ children }: CitizenLayoutProps) {
   const { isAuthenticated, user, logout } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const savedTheme = localStorage.getItem('color-scheme');
+    return savedTheme === 'dark' || savedTheme === 'light'
+      ? savedTheme
+      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   });
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -83,9 +87,11 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
   useEffect(() => {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.style.colorScheme = 'dark';
       localStorage.setItem('color-scheme', 'dark');
     } else {
       document.documentElement.removeAttribute('data-theme');
+      document.documentElement.style.colorScheme = 'light';
       localStorage.setItem('color-scheme', 'light');
     }
   }, [theme]);
@@ -97,7 +103,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: 'var(--background)' }}>
       {/* Header */}
-      <header className="glass" style={{
+      <header className="glass app-header" style={{
         position: 'sticky',
         top: 0,
         zIndex: 50,
@@ -124,33 +130,33 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
             }}>PB</span>
             <div>
               <h1 style={{ fontSize: '1.25rem', margin: 0, letterSpacing: 'normal' }}>PolliBondhu</h1>
-              <p style={{ fontSize: '0.75rem', margin: 0, opacity: 0.8 }}>পল্লীবন্ধু - Digital Union Parishad</p>
+              <p style={{ fontSize: '0.75rem', margin: 0, opacity: 0.8 }}>{t('common.logoSubtitle')}</p>
             </div>
           </Link>
 
-          <nav style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-            <Link to="/services" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>Services</Link>
+          <nav className="citizen-nav" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+            <Link to="/services" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{t('nav.services')}</Link>
             {isAuthenticated && (
-              <Link to="/my-portal" style={{ fontWeight: 600, color: 'var(--primary)' }}>My Portal</Link>
+              <Link to="/my-portal" className="citizen-nav-link" style={{ fontWeight: 600, color: 'var(--primary)' }}>{t('nav.myPortal')}</Link>
             )}
-            <Link to="/shomaj" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>Shomaj Community</Link>
-            <Link to="/about" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>About</Link>
+            <Link to="/shomaj" className="citizen-nav-link" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{t('nav.shomaj')}</Link>
+            <Link to="/about" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{t('nav.about')}</Link>
 
             {isAuthenticated ? (
               <>
                 {user && user.role !== 'Citizen' && (
-                  <Link to="/admin/dashboard" style={{ fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>Admin Panel</Link>
+                  <Link to="/admin/dashboard" className="citizen-nav-link" style={{ fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>{t('nav.adminPanel')}</Link>
                 )}
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                  Hi, {user?.profile?.full_name_en || user?.phone}
+                <span className="citizen-greeting" title={user?.profile?.full_name_en || user?.phone} style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                  {t('common.welcome', { name: user?.profile?.full_name_en || user?.phone || '' })}
                 </span>
-                <button onClick={logout} className="btn btn-secondary" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem', minWidth: 'auto' }}>
-                  Sign Out
+                <button onClick={logout} className="btn btn-secondary citizen-signout" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem', minWidth: 'auto' }}>
+                  {t('common.signOut')}
                 </button>
               </>
             ) : (
               <Link to="/login" className="btn btn-primary" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem', textDecoration: 'none' }}>
-                Sign In
+                {t('nav.signIn')}
               </Link>
             )}
 
@@ -166,8 +172,8 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                 borderRadius: 'var(--radius-md)',
                 fontSize: '0.78rem',
               }}
-              aria-label="Open search (Ctrl+K)"
-              title="Search (Ctrl+K)"
+              aria-label={`${t('common.search')} (Ctrl+K)`}
+              title={`${t('common.search')} (Ctrl+K)`}
             >
               <Search size={15} />
               <kbd style={{ fontSize: '0.65rem', padding: '0.1rem 0.3rem', background: 'var(--background)', border: '1px solid var(--surface-border)', borderRadius: '4px', lineHeight: 1.4 }}>⌘K</kbd>
@@ -179,7 +185,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                   onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
                   className="btn btn-ghost"
                   style={{ padding: '0.5rem', minWidth: 'auto', color: 'var(--text-secondary)', position: 'relative' }}
-                  aria-label="View notifications list"
+                  aria-label={t('nav.notifications')}
                 >
                   <Bell size={20} />
                   {unreadCount > 0 && (
@@ -277,6 +283,16 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                 )}
               </div>
             )}
+
+            <button
+              type="button"
+              className="btn btn-ghost language-switcher"
+              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+              aria-label={t('nav.language')}
+              title={t('nav.language')}
+            >
+              {language === 'en' ? 'বাংলা' : 'EN'}
+            </button>
             
             <button 
               onClick={toggleTheme} 
@@ -291,7 +307,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main style={{ flex: 1 }}>{children}</main>
+      <main className="app-main" style={{ flex: 1 }}>{children}</main>
 
       {/* Footer */}
       <footer style={{

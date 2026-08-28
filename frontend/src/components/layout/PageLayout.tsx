@@ -15,7 +15,7 @@ interface PageLayoutProps {
 
 export function PageLayout({ title, breadcrumbs, actions, children }: PageLayoutProps) {
   return (
-    <div className="container" style={{ paddingBlock: '2rem' }}>
+    <div className="container page-shell">
       {/* Breadcrumbs */}
       {breadcrumbs && breadcrumbs.length > 0 && (
         <nav aria-label="breadcrumb" style={{ marginBottom: '1rem', fontSize: '0.875rem' }}>
@@ -44,17 +44,8 @@ export function PageLayout({ title, breadcrumbs, actions, children }: PageLayout
       )}
 
       {/* Page Header */}
-      <div style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '1rem',
-        marginBottom: '2rem',
-        borderBottom: '1px solid var(--surface-border)',
-        paddingBottom: '1rem'
-      }}>
-        <h2 style={{ margin: 0, fontSize: '2rem', fontWeight: 800 }}>{title}</h2>
+      <div className="page-header">
+        <h2>{title}</h2>
         {actions && <div style={{ display: 'flex', gap: '0.75rem' }}>{actions}</div>}
       </div>
 

@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { UserPlus, AlertCircle, ArrowLeft } from 'lucide-react';
+import { useLanguage } from '../common';
 
 export function Register() {
+  const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
   const [fullNameEn, setFullNameEn] = useState('');
   const [fullNameBn, setFullNameBn] = useState('');
@@ -83,7 +85,7 @@ export function Register() {
       }}
     >
       <div
-        className="card"
+        className="card auth-card"
         style={{
           width: '100%',
           maxWidth: '560px',
@@ -93,6 +95,9 @@ export function Register() {
           backgroundColor: 'rgba(255, 255, 255, 0.75)',
         }}
       >
+        <button type="button" className="btn btn-ghost auth-language-switcher" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
+          {language === 'en' ? 'বাংলা' : 'EN'}
+        </button>
         {/* Back Link */}
         <Link
           to="/"
@@ -110,7 +115,7 @@ export function Register() {
           onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-secondary)')}
         >
           <ArrowLeft size={16} />
-          Back to Portal
+          {t('auth.backToPortal')}
         </Link>
 
         {/* Header */}
@@ -128,7 +133,7 @@ export function Register() {
             <UserPlus size={28} />
           </div>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 0.5rem' }}>
-            Citizen Registration
+            {t('auth.registerTitle')}
           </h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
             Create an account to access official Parishad digital certificates and services.
@@ -163,7 +168,7 @@ export function Register() {
             {/* Full Name English */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
               <label htmlFor="reg_name_en" style={{ fontSize: '0.875rem', fontWeight: 500 }}>
-                Full Name (English)
+                {t('auth.fullNameEn')}
               </label>
               <input
                 id="reg_name_en"
@@ -186,7 +191,7 @@ export function Register() {
             {/* Full Name Bangla */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
               <label htmlFor="reg_name_bn" style={{ fontSize: '0.875rem', fontWeight: 500 }}>
-                পূর্ণ নাম (বাংলা)
+                {t('auth.fullNameBn')}
               </label>
               <input
                 id="reg_name_bn"

@@ -51,7 +51,7 @@ export function StatCard({
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
-        padding: '1.5rem',
+        padding: '1.25rem',
         backgroundColor: 'var(--surface)',
         border: '1px solid var(--surface-border)',
         borderRadius: 'var(--radius-lg)',
@@ -67,12 +67,12 @@ export function StatCard({
         e.currentTarget.style.transform = 'translateY(0)';
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-        <h4 style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+      <div className="stat-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', width: '100%' }}>
+        <h4 style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {title}
         </h4>
         {icon && (
-          <div style={{
+          <div className="stat-card-icon" style={{
             padding: '0.5rem',
             backgroundColor: 'var(--primary-light)',
             color: 'var(--primary)',
@@ -91,7 +91,7 @@ export function StatCard({
           {value}
         </span>
         {change && (
-          <div style={{ display: 'flex', alignItems: 'center', marginTop: '0.25rem' }}>
+          <div className="stat-card-trend" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', marginTop: '0.25rem' }}>
             <span
               style={{
                 display: 'inline-flex',

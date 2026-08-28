@@ -38,7 +38,12 @@ import {
   ExternalLink,
   Mail,
   PhoneCall,
-  BarChart3
+  BarChart3,
+  Building,
+  DollarSign,
+  MapPin,
+  Phone,
+  TrendingUp
 } from 'lucide-react';
 
 /* ─── Interfaces ────────────────────────────────────────────────────────── */
@@ -425,6 +430,17 @@ export function CitizenPortal() {
     },
     onError: (err: any) => {
       alert(err.message || 'Failed to register for the event. Note capacity limits.');
+    }
+  });
+
+  const cancelEventRegistrationMutation = useMutation({
+    mutationFn: (eventId: string) => apiClient.delete(`/events/${eventId}/register`),
+    onSuccess: () => {
+      refetchEvents();
+      queryClient.invalidateQueries({ queryKey: ['citizen-layout-notifications'] });
+    },
+    onError: (err: any) => {
+      alert(err.message || 'Failed to cancel event registration.');
     }
   });
 

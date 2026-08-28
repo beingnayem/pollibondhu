@@ -8,6 +8,7 @@ from app.db.session import get_db
 from app.models.user import User
 from app.models.complaint import Complaint, ComplaintTimeline
 from app.services.notification import notification_service
+from app.services.audit import record_audit
 from app.core.permissions import Role
 from app.core.exceptions import PermissionDeniedError, ValidationError
 from app.core.errors import ObjectNotFoundError
@@ -121,6 +122,7 @@ def update_complaint_status(
         raise ValidationError(message=f"Invalid status transition from '{complaint.status}' to '{payload.status}'.")
 
     # Update complaint status
+    previous_status = complaint.status
     complaint.status = payload.status
     db.add(complaint)
 
@@ -144,6 +146,7 @@ def update_complaint_status(
             redirect_url=f"/complaints/{complaint.id}"
         )
 
+    record_audit(db, current_user, "COMPLAINT_STATUS_CHANGED", "Complaint", complaint.id, {"old_status": previous_status, "new_status": payload.status, "notes": payload.notes})
     db.commit()
     db.refresh(complaint)
     return complaint
@@ -266,6 +269,7 @@ def assign_complaint_officer(
 
     # Update assigned officer
     complaint.assigned_officer_id = payload.officer_id
+    record_audit(db, current_user, "COMPLAINT_ASSIGNED", "Complaint", complaint.id, {"officer_id": str(payload.officer_id) if payload.officer_id else None})
 
     # If complaint was in SUBMITTED or UNDER_REVIEW status, auto-transition to ASSIGNED when assigned
     prev_status = complaint.status

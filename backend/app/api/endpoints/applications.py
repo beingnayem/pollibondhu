@@ -10,6 +10,7 @@ from app.models.user import User
 from app.models.union import Union
 from app.models.service import ServiceForm
 from app.models.application import ServiceApplication, ApplicationStatusHistory
+from app.services.audit import record_audit
 from app.core.permissions import Role
 from app.core.exceptions import ValidationError, PermissionDeniedError, ObjectNotFoundError
 from app.schemas.application import (
@@ -185,6 +186,7 @@ def create_service_application(
         redirect_url="/my-portal"
     )
 
+    record_audit(db, current_user, "APPLICATION_SUBMITTED", "ServiceApplication", application.id, {"status": initial_status, "form_id": str(service_form.id)})
     db.commit()
     db.refresh(application)
 
@@ -340,6 +342,7 @@ def transition_application_status(
             redirect_url="/my-portal"
         )
 
+    record_audit(db, current_user, "APPLICATION_STATUS_CHANGED", "ServiceApplication", application.id, {"old_status": old_status, "new_status": new_status, "comment": payload.comment})
     db.commit()
     db.refresh(application)
 
