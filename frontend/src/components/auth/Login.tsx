@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useAuth } from './AuthContext';
+import { useNavigate, Link } from 'react-router-dom';
+import { getDashboardPath, useAuth } from './AuthContext';
 import { apiClient } from '../../api/client';
-import { LogIn, Phone, Lock, AlertCircle, ArrowLeft } from 'lucide-react';
+import { Phone, Lock, AlertCircle, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../common';
 
 export function Login() {
-  const { login, isAuthenticated } = useAuth();
+  const { login, isAuthenticated, user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const navigate = useNavigate();
-  const location = useLocation();
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -18,9 +17,9 @@ export function Login() {
   // If already authenticated, redirect
   React.useEffect(() => {
     if (isAuthenticated) {
-      navigate('/');
+      navigate(getDashboardPath(user?.role), { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, navigate, user?.role]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,15 +31,11 @@ export function Login() {
         phone,
         password,
       });
-      await login(response.access_token, response.refresh_token);
-      
-      // Determine redirect destination
-      const from = (location.state as any)?.from?.pathname;
-      if (from) {
-        navigate(from, { replace: true });
-      } else {
-        navigate('/');
+      const authenticatedUser = await login(response.access_token, response.refresh_token);
+      if (!authenticatedUser) {
+        throw new Error('Unable to load your account profile. Please try again.');
       }
+      navigate(getDashboardPath(authenticatedUser?.role), { replace: true });
     } catch (err: any) {
       setErrorMsg(err.message || 'Incorrect phone number or password. Please try again.');
     } finally {
@@ -94,17 +89,21 @@ export function Login() {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              padding: '0.75rem',
-              backgroundColor: 'var(--primary-light)',
-              color: 'var(--primary)',
-              borderRadius: 'var(--radius-md)',
-              marginBottom: '1rem',
-            }}
-          >
-            <LogIn size={28} />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <img
+              src="/furfuri_nagar.png"
+              alt="Furfuri Nagar Union Parishad"
+              style={{
+                width: '92px',
+                height: '92px',
+                objectFit: 'contain',
+                borderRadius: '24px',
+                padding: '10px',
+                background: 'linear-gradient(180deg, rgba(255,255,255,.95), rgba(236,253,245,.92))',
+                border: '1px solid rgba(21, 128, 61, 0.12)',
+                boxShadow: '0 16px 34px rgba(15, 23, 42, 0.08)',
+              }}
+            />
           </div>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 0.5rem' }}>
             {t('auth.login')}

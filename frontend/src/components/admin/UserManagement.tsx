@@ -44,10 +44,13 @@ export function UserManagement() {
   const [searchVal, setSearchVal] = useState('');
   const [roleFilter, setRoleFilter] = useState('All');
   const [statusFilter, setStatusFilter] = useState('All');
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const itemsPerPage = 10;
 
   // Selected user for details drawer
   const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileDraft, setProfileDraft] = useState({ phone: '', full_name_en: '', full_name_bn: '', ward_number: '', village: '' });
 
   // Status block dialog state
   const [isBlockConfirmOpen, setIsBlockConfirmOpen] = useState(false);
@@ -105,6 +108,29 @@ export function UserManagement() {
     }
   });
 
+  const profileMutation = useMutation({
+    mutationFn: ({ userId, data }: { userId: string; data: Record<string, string | number> }) =>
+      apiClient.put<UserListItem>(`/admin/users/${userId}`, data),
+    onSuccess: (updatedUser) => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      setSelectedUser(updatedUser);
+      setIsEditingProfile(false);
+    },
+    onError: (err: any) => alert(err.message || 'Failed to update user details.')
+  });
+
+  const selectUser = (user: UserListItem) => {
+    setSelectedUser(user);
+    setIsEditingProfile(false);
+    setProfileDraft({
+      phone: user.phone,
+      full_name_en: user.profile?.full_name_en || '',
+      full_name_bn: user.profile?.full_name_bn || '',
+      ward_number: String(user.profile?.ward_number || ''),
+      village: user.profile?.village || '',
+    });
+  };
+
   const columns = [
     {
       header: 'Name',
@@ -151,50 +177,89 @@ export function UserManagement() {
 
   const totalPages = data ? Math.ceil(data.total / itemsPerPage) : 0;
 
+  const handleRefresh = async () => {
+    setCurrentPage(1);
+    setIsRefreshing(true);
+    try {
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      await refetch();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   return (
     <PageLayout title="User & Staff Management">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
         
         {/* Filters and Search Action Bar */}
-        <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem', padding: '1.25rem', border: '1px solid var(--surface-border)' }}>
-          <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', width: '100%', maxWidth: '720px' }}>
-            <Search value={searchVal} onChange={(val) => { setSearchVal(val); setCurrentPage(1); }} placeholder="Search phone or names..." />
-            
-            <Filters
-              label="Role"
-              value={roleFilter}
-              onChange={(val) => { setRoleFilter(val); setCurrentPage(1); }}
-              options={[
-                { label: 'All Roles', value: 'All' },
-                { label: 'Citizen', value: 'Citizen' },
-                { label: 'UnionAdmin', value: 'UnionAdmin' },
-                { label: 'ServiceOfficer', value: 'ServiceOfficer' },
-                { label: 'AgricultureOfficer', value: 'AgricultureOfficer' },
-                { label: 'Moderator', value: 'Moderator' },
-                { label: 'ContentManager', value: 'ContentManager' }
-              ]}
+        <div
+          className="card"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr) auto',
+            gap: '1rem',
+            padding: '1.25rem',
+            border: '1px solid var(--surface-border)',
+            alignItems: 'end',
+          }}
+        >
+          <div style={{ display: 'grid', gap: '0.875rem' }}>
+            <Search
+              value={searchVal}
+              onChange={(val) => { setSearchVal(val); setCurrentPage(1); }}
+              placeholder="Search phone or names..."
+              className="user-mgmt-search"
             />
 
-            <Filters
-              label="Status"
-              value={statusFilter}
-              onChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}
-              options={[
-                { label: 'All Statuses', value: 'All' },
-                { label: 'Active', value: 'Active' },
-                { label: 'Blocked', value: 'Blocked' }
-              ]}
-            />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.875rem' }}>
+              <Filters
+                label="Role"
+                value={roleFilter}
+                onChange={(val) => { setRoleFilter(val); setCurrentPage(1); }}
+                options={[
+                  { label: 'All Roles', value: 'All' },
+                  { label: 'Citizen', value: 'Citizen' },
+                  { label: 'UnionAdmin', value: 'UnionAdmin' },
+                  { label: 'ServiceOfficer', value: 'ServiceOfficer' },
+                  { label: 'AgricultureOfficer', value: 'AgricultureOfficer' },
+                  { label: 'Moderator', value: 'Moderator' },
+                  { label: 'ContentManager', value: 'ContentManager' }
+                ]}
+              />
+
+              <Filters
+                label="Status"
+                value={statusFilter}
+                onChange={(val) => { setStatusFilter(val); setCurrentPage(1); }}
+                options={[
+                  { label: 'All Statuses', value: 'All' },
+                  { label: 'Active', value: 'Active' },
+                  { label: 'Blocked', value: 'Blocked' }
+                ]}
+              />
+            </div>
           </div>
 
-          <button 
-            onClick={() => refetch()} 
-            className="btn btn-secondary" 
-            style={{ padding: '0.625rem', minWidth: 'auto', display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}
+          <button
+            onClick={handleRefresh}
+            className="btn btn-secondary"
+            disabled={isLoading || isRefreshing}
+            style={{
+              height: '42px',
+              padding: '0 1rem',
+              minWidth: '124px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+              whiteSpace: 'nowrap',
+              alignSelf: 'end',
+            }}
             aria-label="Refresh user management records"
           >
-            <RefreshCw size={16} />
-            Refresh
+            <RefreshCw size={16} style={{ animation: isRefreshing ? 'spin 0.8s linear infinite' : undefined }} />
+            {isRefreshing ? 'Refreshing' : 'Refresh'}
           </button>
         </div>
 
@@ -212,7 +277,7 @@ export function UserManagement() {
                 columns={columns}
                 data={data?.items || []}
                 isLoading={isLoading}
-                onRowClick={(row) => setSelectedUser(row)}
+                onRowClick={selectUser}
                 emptyMessage="No users matching the filter parameters."
               />
 
@@ -286,6 +351,35 @@ export function UserManagement() {
                     Ward {selectedUser.profile?.ward_number || 'N/A'}, village {selectedUser.profile?.village || 'N/A'}
                   </span>
                 </div>
+              </div>
+
+              <div style={{ borderTop: '1px solid var(--surface-border)', paddingTop: '1.25rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.875rem' }}>
+                  <h5 style={{ margin: 0, fontSize: '0.875rem' }}>Profile details</h5>
+                  <button className="btn btn-secondary" onClick={() => setIsEditingProfile(!isEditingProfile)} style={{ padding: '0.375rem 0.75rem' }}>
+                    {isEditingProfile ? 'Cancel' : 'Edit details'}
+                  </button>
+                </div>
+                {isEditingProfile && (
+                  <form onSubmit={(event) => {
+                    event.preventDefault();
+                    profileMutation.mutate({ userId: selectedUser.id, data: { ...profileDraft, ward_number: Number(profileDraft.ward_number) } });
+                  }} style={{ display: 'grid', gap: '0.75rem' }}>
+                    {[
+                      ['phone', 'Phone number', 'tel'],
+                      ['full_name_en', 'English name', 'text'],
+                      ['full_name_bn', 'Bangla name', 'text'],
+                      ['ward_number', 'Ward number', 'number'],
+                      ['village', 'Village', 'text'],
+                    ].map(([field, label, type]) => (
+                      <label key={field} style={{ display: 'grid', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                        {label}
+                        <input required type={type} value={profileDraft[field as keyof typeof profileDraft]} onChange={(event) => setProfileDraft({ ...profileDraft, [field]: event.target.value })} style={{ padding: '0.55rem', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-sm)' }} />
+                      </label>
+                    ))}
+                    <button className="btn btn-primary" disabled={profileMutation.isPending} type="submit">{profileMutation.isPending ? 'Saving…' : 'Save user details'}</button>
+                  </form>
+                )}
               </div>
 
               {/* Administrative controls section */}

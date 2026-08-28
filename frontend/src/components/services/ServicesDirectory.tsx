@@ -13,6 +13,7 @@ import { apiClient } from '../../api/client';
 import { ServiceFormRenderer } from './ServiceFormRenderer';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../common';
+import { Pagination } from '../admin/Pagination';
 
 interface ServiceItem {
   id: string;
@@ -28,9 +29,11 @@ export function ServicesDirectory() {
   const [searchVal, setSearchVal] = useState('');
   const [activeForm, setActiveForm] = useState<ServiceItem | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const { user } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const itemsPerPage = 8;
 
   const handleApply = (service: ServiceItem) => {
     if (!user) {
@@ -86,6 +89,8 @@ export function ServicesDirectory() {
       item.title_bn.toLowerCase().includes(searchVal.toLowerCase())
     );
   });
+  const totalPages = Math.max(1, Math.ceil(filteredServices.length / itemsPerPage));
+  const paginatedServices = filteredServices.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   if (activeForm) {
     return (
@@ -155,7 +160,7 @@ export function ServicesDirectory() {
           <input 
             type="text"
             value={searchVal}
-            onChange={(e) => setSearchVal(e.target.value)}
+            onChange={(e) => { setSearchVal(e.target.value); setCurrentPage(1); }}
             placeholder={t('services.searchPlaceholder')}
             className="input-field"
             style={{ paddingLeft: '2.75rem', borderRadius: 'var(--radius-lg)' }}
@@ -196,7 +201,7 @@ export function ServicesDirectory() {
           justifyContent: 'start',
           gap: '1.25rem'
         }}>
-          {filteredServices.map((service) => (
+          {paginatedServices.map((service) => (
             <div key={service.id} className="card service-card" style={{
               display: 'flex',
               flexDirection: 'column',
@@ -251,6 +256,18 @@ export function ServicesDirectory() {
               </button>
             </div>
           ))}
+        </div>
+      )}
+
+      {filteredServices.length > 0 && (
+        <div style={{ marginTop: '2rem' }}>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={filteredServices.length}
+            itemsPerPage={itemsPerPage}
+          />
         </div>
       )}
 

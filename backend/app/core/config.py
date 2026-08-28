@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
-    PROJECT_NAME: str = "PolliBondhu"
+    PROJECT_NAME: str = "Furfuri Nagar Union Parishad"
     FRONTEND_URL: str = "http://localhost"
 
     # JWT Security

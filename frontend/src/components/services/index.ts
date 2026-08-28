@@ -4,4 +4,4 @@ export * from './MyApplications';
 export * from './VerifyCertificate';
 export * from './CitizenAnnouncements';
 export * from './CitizenPortal';
-
+export * from './CitizenProfile';

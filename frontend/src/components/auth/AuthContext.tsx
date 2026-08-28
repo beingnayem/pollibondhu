@@ -18,6 +18,25 @@ export interface UserProfile {
   };
 }
 
+/** The first workspace each role should see after authentication. */
+export function getDashboardPath(role?: string): string {
+  switch (role) {
+    case 'SuperAdmin':
+    case 'UnionAdmin':
+      return '/admin/dashboard';
+    case 'ServiceOfficer':
+      return '/admin/applications';
+    case 'AgricultureOfficer':
+      return '/admin/agriculture';
+    case 'Moderator':
+      return '/admin/complaints';
+    case 'ContentManager':
+      return '/admin/announcements';
+    default:
+      return '/my-portal';
+  }
+}
+
 export const ROLE_PERMISSIONS: Record<string, string[]> = {
   SuperAdmin: [
     "system:register_union",
@@ -94,7 +113,7 @@ interface AuthContextType {
   user: UserProfile | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (token: string, refreshToken: string) => Promise<void>;
+  login: (token: string, refreshToken: string) => Promise<UserProfile | null>;
   logout: () => void;
   hasPermission: (permission: string) => boolean;
   hasRole: (role: string) => boolean;
@@ -106,15 +125,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const fetchProfile = async () => {
+  const fetchProfile = async (): Promise<UserProfile | null> => {
     try {
       const data = await apiClient.get<UserProfile>('/profile');
       setUser(data);
+      return data;
     } catch (err) {
       // Clear invalid credentials
       localStorage.removeItem('auth_token');
       localStorage.removeItem('refresh_token');
       setUser(null);
+      return null;
     } finally {
       setIsLoading(false);
     }
@@ -133,7 +154,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     localStorage.setItem('auth_token', token);
     localStorage.setItem('refresh_token', refreshToken);
-    await fetchProfile();
+    return fetchProfile();
   };
 
   const logout = () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import {
+import { 
   Settings,
   PlusCircle,
   Search,
@@ -23,6 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { Drawer } from './Drawer';
 import { StatusBadge } from './StatusBadge';
+import { Pagination } from './Pagination';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 interface ServiceField {
@@ -95,6 +96,8 @@ export function ServiceManagement() {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [selected, setSelected] = useState<Service | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
 
   // Fetch all services (including inactive)
   const { data: services = [], isLoading, error } = useQuery<Service[]>({
@@ -125,6 +128,8 @@ export function ServiceManagement() {
       (filter === 'inactive' && !s.is_active);
     return matchSearch && matchFilter;
   });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / itemsPerPage));
+  const paginatedServices = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   const totalActive = services.filter(s => s.is_active).length;
   const totalWithCert = services.filter(s => !!s.certificate_template).length;
@@ -173,7 +178,7 @@ export function ServiceManagement() {
             className="form-input"
             placeholder="Search services…"
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
             style={{ paddingLeft: '2.25rem' }}
           />
         </div>
@@ -181,7 +186,7 @@ export function ServiceManagement() {
           {(['all', 'active', 'inactive'] as const).map(f => (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => { setFilter(f); setCurrentPage(1); }}
               className={filter === f ? 'btn btn-primary' : 'btn btn-ghost'}
               style={{ paddingBlock: '0.375rem', paddingInline: '0.875rem', fontSize: '0.8125rem', border: filter === f ? undefined : '1px solid var(--surface-border)' }}
             >
@@ -216,7 +221,7 @@ export function ServiceManagement() {
 
       {!isLoading && !error && filtered.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-          {filtered.map(service => (
+          {paginatedServices.map(service => (
             <div
               key={service.id}
               className="card"
@@ -321,6 +326,13 @@ export function ServiceManagement() {
               </div>
             </div>
           ))}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={filtered.length}
+            itemsPerPage={itemsPerPage}
+          />
         </div>
       )}
 

@@ -116,20 +116,14 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
           alignItems: 'center'
         }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <span style={{
-              backgroundColor: 'var(--primary)',
-              color: 'white',
+            <img src="/furfuri_nagar.png" alt="Furfuri Nagar Union Parishad" style={{
               width: '2.5rem',
               height: '2.5rem',
               borderRadius: 'var(--radius-md)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 800,
-              fontSize: '1.25rem'
-            }}>PB</span>
+              objectFit: 'cover'
+            }} />
             <div>
-              <h1 style={{ fontSize: '1.25rem', margin: 0, letterSpacing: 'normal' }}>PolliBondhu</h1>
+              <h1 style={{ fontSize: '1.25rem', margin: 0, letterSpacing: 'normal' }}>Furfuri Nagar</h1>
               <p style={{ fontSize: '0.75rem', margin: 0, opacity: 0.8 }}>{t('common.logoSubtitle')}</p>
             </div>
           </Link>
@@ -150,6 +144,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                 <span className="citizen-greeting" title={user?.profile?.full_name_en || user?.phone} style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
                   {t('common.welcome', { name: user?.profile?.full_name_en || user?.phone || '' })}
                 </span>
+                <Link to="/profile" className="citizen-nav-link" style={{ fontWeight: 600, color: 'var(--primary)' }}>My Profile</Link>
                 <button onClick={logout} className="btn btn-secondary citizen-signout" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem', minWidth: 'auto' }}>
                   {t('common.signOut')}
                 </button>
@@ -323,7 +318,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
           gap: '1rem',
           textAlign: 'center'
         }}>
-          <p style={{ margin: 0 }}>&copy; {new Date().getFullYear()} PolliBondhu. All rights reserved.</p>
+          <p style={{ margin: 0 }}>&copy; {new Date().getFullYear()} Furfuri Nagar Union Parishad. All rights reserved.</p>
           <p style={{ fontSize: '0.875rem', margin: 0, color: 'var(--text-tertiary)' }}>
             Empowering rural communities through smart governance.
           </p>

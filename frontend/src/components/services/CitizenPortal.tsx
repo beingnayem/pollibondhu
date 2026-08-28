@@ -9,6 +9,7 @@ import { Modal } from '../admin/Modal';
 import { PaymentInstructions } from './PaymentInstructions';
 import { ApplicationTimeline } from '../shared/ApplicationTimeline';
 import { WeatherCard } from '../shared/WeatherCard';
+import { Pagination } from '../admin/Pagination';
 import { 
   User, 
   FileText, 
@@ -310,21 +311,26 @@ export function CitizenPortal() {
   // Agriculture / Crops states
   const [cropSearch, setCropSearch] = useState('');
   const [cropSeason, setCropSeason] = useState('');
+  const [cropPage, setCropPage] = useState(1);
   const [selectedCrop, setSelectedCrop] = useState<any | null>(null);
 
   // NGO states
   const [ngoSearch, setNgoSearch] = useState('');
   const [ngoCategory, setNgoCategory] = useState('All');
+  const [ngoPage, setNgoPage] = useState(1);
 
   // Emergency states
   const [emergencySearch, setEmergencySearch] = useState('');
   const [emergencyCategory, setEmergencyCategory] = useState('All');
+  const [emergencyPage, setEmergencyPage] = useState(1);
 
   // Event states
   const [eventSearch, setEventSearch] = useState('');
+  const [eventPage, setEventPage] = useState(1);
 
   // Survey states
   const [selectedVoteAnswers, setSelectedVoteAnswers] = useState<Record<string, string>>({});
+  const [surveyPage, setSurveyPage] = useState(1);
 
   // Project states
   const [selectedPublicProjectTimeline, setSelectedPublicProjectTimeline] = useState<DevelopmentProject | null>(null);
@@ -389,6 +395,8 @@ export function CitizenPortal() {
     }),
     enabled: activeTab === 'agriculture',
   });
+  const cropItemsPerPage = 6;
+  const paginatedCrops = crops.slice((cropPage - 1) * cropItemsPerPage, cropPage * cropItemsPerPage);
 
   // Fetch NGOs list
   const { data: ngos = [], isLoading: ngosLoading } = useQuery<NGO[]>({
@@ -401,6 +409,8 @@ export function CitizenPortal() {
     }),
     enabled: activeTab === 'ngos',
   });
+  const ngoItemsPerPage = 6;
+  const paginatedNgos = ngos.slice((ngoPage - 1) * ngoItemsPerPage, ngoPage * ngoItemsPerPage);
 
   // Fetch emergency contacts list
   const { data: emergencyContacts = [], isLoading: contactsLoading } = useQuery<EmergencyContact[]>({
@@ -413,6 +423,8 @@ export function CitizenPortal() {
     }),
     enabled: activeTab === 'emergencies',
   });
+  const emergencyItemsPerPage = 6;
+  const paginatedEmergencyContacts = emergencyContacts.slice((emergencyPage - 1) * emergencyItemsPerPage, emergencyPage * emergencyItemsPerPage);
 
   // Fetch Events list
   const { data: events = [], isLoading: eventsLoading, refetch: refetchEvents } = useQuery<Event[]>({
@@ -420,6 +432,8 @@ export function CitizenPortal() {
     queryFn: () => apiClient.get<Event[]>('/events'),
     enabled: activeTab === 'events',
   });
+  const eventItemsPerPage = 6;
+  const paginatedEvents = events.slice((eventPage - 1) * eventItemsPerPage, eventPage * eventItemsPerPage);
 
   // Event registration mutation
   const registerEventMutation = useMutation({
@@ -450,6 +464,8 @@ export function CitizenPortal() {
     queryFn: () => apiClient.get<Survey[]>('/surveys'),
     enabled: activeTab === 'surveys',
   });
+  const surveyItemsPerPage = 6;
+  const paginatedSurveys = surveys.slice((surveyPage - 1) * surveyItemsPerPage, surveyPage * surveyItemsPerPage);
 
   // Survey voting mutation
   const voteSurveyMutation = useMutation({
@@ -581,11 +597,20 @@ export function CitizenPortal() {
 
   const downloadCertificate = async (applicationId: string, trackingId: string | null) => {
     try {
-      const response = await apiClient.get<Blob>(`/certificates/download/${applicationId}`, {}, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(response);
+      // Certificate downloads are HTML, not API JSON. Read the response as a
+      // blob so the API client never tries to JSON.parse the HTML document.
+      const token = localStorage.getItem('auth_token');
+      const response = await fetch(`/api/v1/certificates/download/${applicationId}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) {
+        throw new Error('Failed to download certificate.');
+      }
+      const certificateHtml = await response.blob();
+      const url = window.URL.createObjectURL(certificateHtml);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Certificate_${trackingId || applicationId}.pdf`;
+      a.download = `Certificate_${trackingId || applicationId}.html`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1077,14 +1102,14 @@ export function CitizenPortal() {
                     type="text" 
                     placeholder="Search crops by name, description..." 
                     value={cropSearch}
-                    onChange={(e) => setCropSearch(e.target.value)}
+                    onChange={(e) => { setCropSearch(e.target.value); setCropPage(1); }}
                     className="form-control"
                     style={{ paddingLeft: '2.5rem', width: '100%', fontSize: '0.875rem' }}
                   />
                 </div>
                 <select 
                   value={cropSeason} 
-                  onChange={(e) => setCropSeason(e.target.value)}
+                  onChange={(e) => { setCropSeason(e.target.value); setCropPage(1); }}
                   className="form-control"
                   style={{ minWidth: '150px', fontSize: '0.875rem' }}
                 >
@@ -1112,7 +1137,7 @@ export function CitizenPortal() {
                   gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
                   gap: '1.25rem'
                 }}>
-                  {crops.map((crop: any) => (
+                  {paginatedCrops.map((crop: any) => (
                     <div 
                       key={crop.id}
                       onClick={() => setSelectedCrop(crop)}
@@ -1480,14 +1505,14 @@ export function CitizenPortal() {
                     type="text" 
                     placeholder="Search by name, description, address..." 
                     value={ngoSearch}
-                    onChange={(e) => setNgoSearch(e.target.value)}
+                    onChange={(e) => { setNgoSearch(e.target.value); setNgoPage(1); }}
                     className="form-control"
                     style={{ paddingLeft: '2.5rem', width: '100%', fontSize: '0.875rem' }}
                   />
                 </div>
                 <select 
                   value={ngoCategory} 
-                  onChange={(e) => setNgoCategory(e.target.value)}
+                  onChange={(e) => { setNgoCategory(e.target.value); setNgoPage(1); }}
                   className="form-control"
                   style={{ minWidth: '200px', fontSize: '0.875rem' }}
                 >
@@ -1520,7 +1545,7 @@ export function CitizenPortal() {
                   gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
                   gap: '1.25rem'
                 }}>
-                  {ngos.map((ngo) => (
+                  {paginatedNgos.map((ngo) => (
                     <div 
                       key={ngo.id}
                       style={{
@@ -1600,6 +1625,15 @@ export function CitizenPortal() {
                   ))}
                 </div>
               )}
+              {ngos.length > 0 && (
+                <Pagination
+                  currentPage={ngoPage}
+                  totalPages={Math.max(1, Math.ceil(ngos.length / ngoItemsPerPage))}
+                  onPageChange={setNgoPage}
+                  totalItems={ngos.length}
+                  itemsPerPage={ngoItemsPerPage}
+                />
+              )}
             </div>
           )}
 
@@ -1624,14 +1658,14 @@ export function CitizenPortal() {
                     type="text" 
                     placeholder="Search helplines by name, phone number..." 
                     value={emergencySearch}
-                    onChange={(e) => setEmergencySearch(e.target.value)}
+                    onChange={(e) => { setEmergencySearch(e.target.value); setEmergencyPage(1); }}
                     className="form-control"
                     style={{ paddingLeft: '2.5rem', width: '100%', fontSize: '0.875rem' }}
                   />
                 </div>
                 <select 
                   value={emergencyCategory} 
-                  onChange={(e) => setEmergencyCategory(e.target.value)}
+                  onChange={(e) => { setEmergencyCategory(e.target.value); setEmergencyPage(1); }}
                   className="form-control"
                   style={{ minWidth: '200px', fontSize: '0.875rem' }}
                 >
@@ -1662,7 +1696,7 @@ export function CitizenPortal() {
                   gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
                   gap: '1.25rem'
                 }}>
-                  {emergencyContacts.map((contact) => (
+                  {paginatedEmergencyContacts.map((contact) => (
                     <div 
                       key={contact.id}
                       style={{
@@ -1716,6 +1750,15 @@ export function CitizenPortal() {
                   ))}
                 </div>
               )}
+              {emergencyContacts.length > 0 && (
+                <Pagination
+                  currentPage={emergencyPage}
+                  totalPages={Math.max(1, Math.ceil(emergencyContacts.length / emergencyItemsPerPage))}
+                  onPageChange={setEmergencyPage}
+                  totalItems={emergencyContacts.length}
+                  itemsPerPage={emergencyItemsPerPage}
+                />
+              )}
 
             </div>
           )}
@@ -1750,7 +1793,7 @@ export function CitizenPortal() {
                   gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
                   gap: '1.25rem'
                 }}>
-                  {events.map((evt) => {
+                  {paginatedEvents.map((evt) => {
                     const eventTimeStr = new Date(evt.event_date).toLocaleString('en-US', {
                       month: 'short',
                       day: 'numeric',
@@ -1852,6 +1895,15 @@ export function CitizenPortal() {
                   })}
                 </div>
               )}
+              {events.length > 0 && (
+                <Pagination
+                  currentPage={eventPage}
+                  totalPages={Math.max(1, Math.ceil(events.length / eventItemsPerPage))}
+                  onPageChange={setEventPage}
+                  totalItems={events.length}
+                  itemsPerPage={eventItemsPerPage}
+                />
+              )}
             </div>
           )}
 
@@ -1881,7 +1933,7 @@ export function CitizenPortal() {
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-                  {surveys.map((survey) => {
+                  {paginatedSurveys.map((survey) => {
                     const hasExpired = survey.expires_at ? new Date(survey.expires_at) < new Date() : false;
                     const canVote = !survey.is_voted_by_me && !hasExpired;
 
@@ -2018,6 +2070,15 @@ export function CitizenPortal() {
                     );
                   })}
                 </div>
+              )}
+              {surveys.length > 0 && (
+                <Pagination
+                  currentPage={surveyPage}
+                  totalPages={Math.max(1, Math.ceil(surveys.length / surveyItemsPerPage))}
+                  onPageChange={setSurveyPage}
+                  totalItems={surveys.length}
+                  itemsPerPage={surveyItemsPerPage}
+                />
               )}
 
             </div>

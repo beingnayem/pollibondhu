@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import { Modal } from './Modal';
+import { Pagination } from './Pagination';
 
 interface NGO {
   id: string;
@@ -51,6 +52,8 @@ export function NgoManagement() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingNgo, setEditingNgo] = useState<NGO | null>(null);
 
@@ -192,6 +195,8 @@ export function NgoManagement() {
 
     return matchesSearch && matchesCategory;
   });
+  const totalPages = Math.max(1, Math.ceil(filteredNgos.length / itemsPerPage));
+  const paginatedNgos = filteredNgos.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -218,7 +223,7 @@ export function NgoManagement() {
             type="text" 
             placeholder="Search by name, description, address..." 
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             className="form-control"
             style={{ paddingLeft: '2.5rem', width: '100%', fontSize: '0.875rem' }}
           />
@@ -226,7 +231,7 @@ export function NgoManagement() {
 
         <select 
           value={categoryFilter} 
-          onChange={(e) => setCategoryFilter(e.target.value)}
+          onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }}
           className="form-control"
           style={{ minWidth: '200px', fontSize: '0.875rem' }}
         >
@@ -253,7 +258,7 @@ export function NgoManagement() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.5rem' }}>
-          {filteredNgos.map(ngo => (
+          {paginatedNgos.map(ngo => (
             <div 
               key={ngo.id} 
               className="card animate-fade-in" 
@@ -334,6 +339,16 @@ export function NgoManagement() {
             </div>
           ))}
         </div>
+      )}
+
+      {filteredNgos.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={filteredNgos.length}
+          itemsPerPage={itemsPerPage}
+        />
       )}
 
       {/* Editor Modal */}

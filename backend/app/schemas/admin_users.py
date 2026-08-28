@@ -54,3 +54,12 @@ class UserUpdateRole(BaseModel):
 
 class UserUpdateStatus(BaseModel):
     is_blocked: bool = Field(..., description="Block or unblock account status")
+
+
+class AdminUserProfileUpdate(BaseModel):
+    """Editable account fields for authorised administrators."""
+    phone: str | None = Field(None, min_length=8, max_length=15)
+    full_name_en: str | None = Field(None, min_length=3, max_length=100)
+    full_name_bn: str | None = Field(None, min_length=3, max_length=100)
+    ward_number: int | None = Field(None, ge=1, le=9)
+    village: str | None = Field(None, min_length=2, max_length=100)

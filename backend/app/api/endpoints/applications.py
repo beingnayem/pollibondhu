@@ -327,8 +327,8 @@ def transition_application_status(
     # Trigger Certificate generation if the service form defines a certificate template
     if new_status == "Issued" and application.form.certificate_template:
         if not application.certificate:
-            from app.utils.certificate import generate_certificate_pdf_and_qr
-            generate_certificate_pdf_and_qr(db, application, current_user)
+            from app.utils.certificate import generate_certificate_and_qr
+            generate_certificate_and_qr(db, application, current_user)
 
     if application.citizen_id:
         from app.services.notification import notification_service
@@ -377,4 +377,3 @@ def get_application_history(
         .all()
     )
     return history
-

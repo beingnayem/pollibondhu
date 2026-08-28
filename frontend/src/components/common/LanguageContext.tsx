@@ -25,7 +25,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.notifications': 'View notifications',
     'nav.toggleTheme': 'Toggle theme',
     'common.welcome': 'Hi, {name}',
-    'common.logoSubtitle': 'Digital Union Parishad',
+    'common.logoSubtitle': 'Furfuri Nagar Union Parishad',
     'common.allRightsReserved': 'All rights reserved.',
     'common.developedFor': 'Digital Services Platform for Rural Communities',
     'common.searchPlaceholder': 'Search services, events, NGOs, announcements… (Ctrl+K)',
@@ -37,7 +37,7 @@ const translations: Record<Language, Record<string, string>> = {
     'admin.appointments': 'Appointments', 'admin.services': 'Services', 'admin.auditLogs': 'Audit Logs', 'admin.settings': 'Settings',
     
     // Auth & Register
-    'auth.login': 'Sign In to PolliBondhu',
+    'auth.login': 'Sign In to Furfuri Nagar',
     'auth.backToPortal': 'Back to Portal',
     'auth.loginDescription': 'Enter your credentials to manage services and community feeds.',
     'auth.phonePlaceholder': 'e.g. 01712345678',
@@ -140,7 +140,7 @@ const translations: Record<Language, Record<string, string>> = {
     'nav.notifications': 'বিজ্ঞপ্তি দেখুন',
     'nav.toggleTheme': 'থিম পরিবর্তন করুন',
     'common.welcome': 'স্বাগতম, {name}',
-    'common.logoSubtitle': 'ডিজিটাল ইউনিয়ন পরিষদ',
+    'common.logoSubtitle': 'ফুরফুরি নগর ইউনিয়ন পরিষদ',
     'common.allRightsReserved': 'সর্বস্বত্ব সংরক্ষিত।',
     'common.developedFor': 'গ্রামীণ জনগণের জন্য ডিজিটাল সেবা প্ল্যাটফর্ম',
     'common.searchPlaceholder': 'সেবা, ইভেন্ট, এনজিও, ঘোষণা খুঁজুন… (Ctrl+K)',

@@ -1,8 +1,7 @@
 import uuid
-import os
 from typing import Any
 from fastapi import APIRouter, Depends, Query, status
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from sqlalchemy.orm import Session
 
 from app.api import deps
@@ -15,6 +14,7 @@ from app.core.permissions import Role
 from app.core.exceptions import PermissionDeniedError
 from app.core.errors import ObjectNotFoundError
 from app.schemas.certificate import CertificateVerifyResponse, CertificateResponse
+from app.utils.certificate import render_certificate_html
 
 router = APIRouter()
 
@@ -36,8 +36,8 @@ def verify_certificate(
     
     # Retrieve union metadata (singleton pattern)
     union = db.query(Union).first()
-    union_name_en = union.name_en if union else "Union Parishad"
-    union_name_bn = union.name_bn if union else "ইউনিয়ন পরিষদ"
+    union_name_en = union.name_en if union else "Furfuri Nagar Union Parishad"
+    union_name_bn = union.name_bn if union else "ফুরফুরি নগর ইউনিয়ন পরিষদ"
 
     citizen_profile = application.citizen.profile
     recipient_name_en = citizen_profile.full_name_en if citizen_profile else application.citizen.phone
@@ -62,7 +62,7 @@ def download_certificate(
     current_user: User = Depends(deps.get_current_active_user)
 ) -> Any:
     """
-    Download the generated PDF certificate for a completed service application.
+    Download a self-contained HTML certificate for a completed service application.
     Restricted to the applicant citizen or admin/officer staff.
     """
     application = db.query(ServiceApplication).filter(ServiceApplication.id == application_id).first()
@@ -80,13 +80,5 @@ def download_certificate(
         raise ObjectNotFoundError(message="Certificate has not been issued for this application.")
 
     certificate = application.certificate
-    if not certificate.pdf_path or not os.path.exists(certificate.pdf_path):
-        raise ObjectNotFoundError(message="Certificate PDF file is missing on the server.")
-
-    # Return file response
-    filename = f"{certificate.certificate_number}.pdf"
-    return FileResponse(
-        path=certificate.pdf_path,
-        media_type="application/pdf",
-        filename=filename
-    )
+    document = render_certificate_html(db, application, certificate)
+    return HTMLResponse(content=document, headers={"Content-Disposition": f'attachment; filename="{certificate.certificate_number}.html"'})

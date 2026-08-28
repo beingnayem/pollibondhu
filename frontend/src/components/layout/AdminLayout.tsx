@@ -230,24 +230,18 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         alignItems: 'center',
         gap: '0.75rem'
       }}>
-        <span style={{
-          backgroundColor: 'var(--primary)',
-          color: 'white',
+        <img src="/furfuri_nagar.png" alt="Furfuri Nagar Union Parishad" style={{
           width: '2.5rem',
           height: '2.5rem',
           borderRadius: 'var(--radius-md)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          fontWeight: 800,
-          fontSize: '1.25rem',
           flexShrink: 0,
+          objectFit: 'cover',
           boxShadow: 'var(--shadow-glow)'
-        }}>PB</span>
+        }} />
         {(isSidebarOpen || isMobile) && (
           <div style={{ overflow: 'hidden', whiteSpace: 'nowrap' }}>
             <h3 style={{ fontSize: '1.125rem', margin: 0, fontWeight: 800, color: 'var(--text-primary)', fontFamily: 'var(--font-heading)' }}>
-              PolliBondhu
+              Furfuri Nagar
             </h3>
             <span style={{ fontSize: '0.75rem', color: 'var(--primary)', fontWeight: 600 }}>Parishad Panel</span>
           </div>
@@ -643,7 +637,30 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                   {/* Dropdown links */}
                   <div style={{ padding: '0.5rem 0', display: 'flex', flexDirection: 'column' }}>
                     <Link
-                      to="/"
+                      to="/admin/profile"
+                      style={{
+                        padding: '0.625rem 1rem',
+                        fontSize: '0.875rem',
+                        color: 'var(--text-secondary)',
+                        textDecoration: 'none',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '0.5rem'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'var(--primary-light)';
+                        e.currentTarget.style.color = 'var(--primary)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                        e.currentTarget.style.color = 'var(--text-secondary)';
+                      }}
+                    >
+                      <UserIcon size={16} />
+                      My Profile
+                    </Link>
+                    <Link
+                      to="/my-portal"
                       style={{
                         padding: '0.625rem 1rem',
                         fontSize: '0.875rem',

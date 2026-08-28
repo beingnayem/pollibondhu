@@ -458,15 +458,37 @@ export function PaymentInstructions({
           display: flex;
           flex-direction: column;
           gap: 16px;
+          background: var(--pi-page-bg);
+          --pi-page-bg: #F0F9F5;
+          --pi-surface: #FFFFFF;
+          --pi-surface-alt: #E8EFEB;
+          --pi-border: #CBD8D2;
+          --pi-border-strong: #B8CAC1;
+          --pi-primary: #16805B;
+          --pi-primary-dark: #116344;
+          --pi-primary-light: #E8F5EF;
+          --pi-text: #12372A;
+          --pi-text-secondary: #52665D;
+          --pi-label: #1F3D33;
+          --pi-input: #17211D;
+          --pi-placeholder: #8A9992;
+          --pi-disabled: #94A39C;
+          --pi-bkash: #E2136E;
+          --pi-bkash-dark: #B10D56;
+          --pi-bkash-light: #FFF1F7;
+          --pi-nagad: #F7941D;
+          --pi-nagad-dark: #C66A00;
+          --pi-nagad-light: #FFF7EA;
         }
 
         /* Amount Card */
         .pi-amount-card {
-          background: linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(5,150,105,0.08) 100%);
-          border: 1px solid rgba(16,185,129,0.3);
+          background: var(--pi-surface);
+          border: 1px solid var(--pi-border);
           border-radius: 14px;
           padding: 20px 22px;
           text-align: center;
+          box-shadow: 0 6px 18px rgba(18,55,42,0.05);
         }
         .pi-amount-label {
           display: flex;
@@ -477,20 +499,20 @@ export function PaymentInstructions({
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.08em;
-          color: #10b981;
+          color: var(--pi-primary-dark);
           margin-bottom: 8px;
         }
         .pi-amount-value {
           font-size: 38px;
           font-weight: 900;
-          color: #10b981;
+          color: var(--pi-primary);
           line-height: 1;
           font-family: var(--font-heading, 'Outfit', sans-serif);
           letter-spacing: -0.01em;
         }
         .pi-amount-sub {
           font-size: 11px;
-          color: #6b7280;
+          color: var(--pi-text-secondary);
           margin-top: 4px;
         }
         .pi-amount-ref {
@@ -498,15 +520,16 @@ export function PaymentInstructions({
           align-items: center;
           gap: 6px;
           margin-top: 10px;
-          background: rgba(0,0,0,0.2);
+          background: var(--pi-surface-alt);
+          border: 1px solid var(--pi-border);
           border-radius: 6px;
           padding: 4px 10px;
           font-size: 11px;
-          color: #8b9ab0;
+          color: var(--pi-text-secondary);
         }
         .pi-amount-ref code {
           font-family: monospace;
-          color: #10b981;
+          color: var(--pi-primary-dark);
           font-weight: 700;
           letter-spacing: 0.05em;
         }
@@ -514,25 +537,26 @@ export function PaymentInstructions({
           background: none;
           border: none;
           cursor: pointer;
-          color: #6b7280;
+          color: var(--pi-text-secondary);
           padding: 0;
           display: flex;
           align-items: center;
           transition: color 0.2s;
         }
-        .pi-copy-btn:hover { color: #10b981; }
+        .pi-copy-btn:hover { color: var(--pi-primary); }
 
         /* Section */
         .pi-form { display: flex; flex-direction: column; gap: 14px; }
         .pi-section {
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.08);
+          background: var(--pi-surface);
+          border: 1px solid var(--pi-border);
           border-radius: 12px;
           padding: 16px 18px;
+          box-shadow: 0 6px 18px rgba(18,55,42,0.04);
         }
         .pi-section--highlight {
-          background: rgba(16,185,129,0.05);
-          border-color: rgba(16,185,129,0.2);
+          background: var(--pi-primary-light);
+          border-color: rgba(22,128,91,0.24);
         }
         .pi-step-label {
           display: flex;
@@ -540,14 +564,14 @@ export function PaymentInstructions({
           gap: 8px;
           font-size: 13px;
           font-weight: 700;
-          color: #e2e8f0;
+          color: var(--pi-text);
           margin: 0 0 14px;
         }
         .pi-step-num {
           width: 22px;
           height: 22px;
           border-radius: 50%;
-          background: linear-gradient(135deg, #10b981, #059669);
+          background: linear-gradient(135deg, var(--pi-primary), var(--pi-primary-dark));
           color: #fff;
           font-size: 11px;
           font-weight: 900;
@@ -562,9 +586,9 @@ export function PaymentInstructions({
           font-weight: 700;
           padding: 2px 8px;
           border-radius: 999px;
-          background: rgba(239,68,68,0.15);
-          color: #f87171;
-          border: 1px solid rgba(239,68,68,0.3);
+          background: #FDECEC;
+          color: #B42318;
+          border: 1px solid #F3C7C3;
         }
         .pi-optional-badge {
           margin-left: auto;
@@ -572,9 +596,9 @@ export function PaymentInstructions({
           font-weight: 600;
           padding: 2px 8px;
           border-radius: 999px;
-          background: rgba(100,116,139,0.15);
-          color: #94a3b8;
-          border: 1px solid rgba(100,116,139,0.3);
+          background: #E8EFEB;
+          color: var(--pi-text-secondary);
+          border: 1px solid var(--pi-border);
         }
 
         /* Method buttons */
@@ -586,22 +610,24 @@ export function PaymentInstructions({
           width: 100%;
           padding: 14px 16px;
           border-radius: 10px;
-          border: 2px solid rgba(255,255,255,0.1);
-          background: rgba(255,255,255,0.04);
+          border: 1px solid var(--pi-border);
+          background: var(--pi-surface);
           cursor: pointer;
           text-align: left;
           transition: all 0.2s;
           position: relative;
+          color: var(--pi-text-secondary);
+          box-shadow: 0 4px 12px rgba(18,55,42,0.04);
         }
         .pi-method-btn--bkash.active {
-          border-color: #e70076;
-          background: rgba(231,0,118,0.08);
+          border-color: var(--pi-bkash);
+          background: var(--pi-bkash-light);
         }
         .pi-method-btn--nagad.active {
-          border-color: #ff8a00;
-          background: rgba(255,138,0,0.08);
+          border-color: var(--pi-nagad);
+          background: var(--pi-nagad-light);
         }
-        .pi-method-btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.25); }
+        .pi-method-btn:hover { transform: translateY(-1px); border-color: var(--pi-border-strong); }
         .pi-method-badge {
           font-size: 11px;
           font-weight: 800;
@@ -612,49 +638,51 @@ export function PaymentInstructions({
           flex-shrink: 0;
         }
         .pi-method-badge.bkash {
-          background: rgba(231,0,118,0.2);
-          color: #e70076;
-          border: 1px solid rgba(231,0,118,0.35);
+          background: #FFF1F7;
+          color: var(--pi-bkash-dark);
+          border: 1px solid rgba(226,19,110,0.28);
         }
         .pi-method-badge.nagad {
-          background: rgba(255,138,0,0.2);
-          color: #ff8a00;
-          border: 1px solid rgba(255,138,0,0.35);
+          background: #FFF7EA;
+          color: var(--pi-nagad-dark);
+          border: 1px solid rgba(247,148,29,0.28);
         }
         .pi-method-number {
           font-size: 15px;
           font-weight: 700;
           font-family: 'JetBrains Mono', monospace;
-          color: #e2e8f0;
+          color: var(--pi-input);
           letter-spacing: 0.06em;
           flex: 1;
         }
-        .pi-method-check { color: #10b981; margin-left: auto; }
+        .pi-method-check { color: var(--pi-primary); margin-left: auto; }
         .pi-no-accounts {
           display: flex;
           align-items: center;
           gap: 10px;
           padding: 14px;
           border-radius: 10px;
-          background: rgba(234,179,8,0.08);
-          border: 1px solid rgba(234,179,8,0.25);
-          color: #fbbf24;
+          background: #FFF9EC;
+          border: 1px solid #F2E0B0;
+          color: #8A5A00;
           font-size: 13px;
         }
 
         /* Account box */
         .pi-account-box {
-          background: rgba(0,0,0,0.25);
+          background: var(--pi-surface);
+          border: 1px solid var(--pi-border);
           border-radius: 10px;
           padding: 14px 16px;
           margin-bottom: 12px;
+          box-shadow: 0 4px 12px rgba(18,55,42,0.04);
         }
         .pi-account-label {
           font-size: 10px;
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.07em;
-          color: #6b7280;
+          color: var(--pi-label);
           margin-bottom: 8px;
         }
         .pi-account-num-row {
@@ -667,8 +695,8 @@ export function PaymentInstructions({
           font-size: 22px;
           font-weight: 900;
           font-family: 'JetBrains Mono', monospace;
-          color: #f8fafc;
-          letter-spacing: 0.1em;
+          color: var(--pi-input);
+          letter-spacing: 0.06em;
         }
         .pi-copy-num-btn {
           display: flex;
@@ -676,26 +704,26 @@ export function PaymentInstructions({
           gap: 5px;
           padding: 6px 12px;
           border-radius: 7px;
-          border: 1px solid rgba(255,255,255,0.15);
-          background: rgba(255,255,255,0.06);
-          color: #94a3b8;
+          border: 1px solid var(--pi-border);
+          background: var(--pi-surface-alt);
+          color: var(--pi-text-secondary);
           font-size: 12px;
           font-weight: 600;
           cursor: pointer;
           transition: all 0.2s;
           white-space: nowrap;
         }
-        .pi-copy-num-btn:hover { background: rgba(255,255,255,0.1); color: #e2e8f0; }
-        .pi-copy-num-btn.copied { background: rgba(16,185,129,0.15); color: #34d399; border-color: rgba(16,185,129,0.3); }
+        .pi-copy-num-btn:hover { background: #E3EAE6; color: var(--pi-text); }
+        .pi-copy-num-btn.copied { background: var(--pi-primary-light); color: var(--pi-primary-dark); border-color: rgba(22,128,91,0.25); }
         .pi-account-hint {
           display: flex;
           align-items: center;
           gap: 5px;
           margin-top: 8px;
           font-size: 11px;
-          color: #6b7280;
+          color: var(--pi-text-secondary);
         }
-        .pi-account-hint strong { color: #94a3b8; }
+        .pi-account-hint strong { color: var(--pi-text); }
 
         /* Instructions collapsible */
         .pi-instructions-wrap { margin-top: 4px; }
@@ -705,7 +733,7 @@ export function PaymentInstructions({
           gap: 7px;
           background: none;
           border: none;
-          color: #6b9acd;
+          color: var(--pi-primary);
           font-size: 12px;
           font-weight: 600;
           cursor: pointer;
@@ -714,15 +742,15 @@ export function PaymentInstructions({
           text-align: left;
           transition: color 0.2s;
         }
-        .pi-instructions-toggle:hover { color: #93c5fd; }
+        .pi-instructions-toggle:hover { color: var(--pi-primary-dark); }
         .pi-instructions-body {
           margin-top: 8px;
           padding: 12px 14px;
-          background: rgba(99,179,237,0.07);
-          border: 1px solid rgba(99,179,237,0.2);
+          background: #F8FBF9;
+          border: 1px solid var(--pi-border);
           border-radius: 8px;
           font-size: 13px;
-          color: #94a3b8;
+          color: var(--pi-text-secondary);
           line-height: 1.7;
           white-space: pre-wrap;
         }
@@ -734,18 +762,18 @@ export function PaymentInstructions({
           align-items: center;
           justify-content: center;
           padding: 24px;
-          border: 2px dashed rgba(255,255,255,0.15);
+          border: 2px dashed var(--pi-border);
           border-radius: 10px;
           cursor: pointer;
           transition: all 0.2s;
           min-height: 120px;
-          background: rgba(0,0,0,0.15);
+          background: var(--pi-surface);
         }
-        .pi-upload-zone:hover { border-color: #10b981; background: rgba(16,185,129,0.06); }
-        .pi-upload-zone--has-file { border-color: rgba(16,185,129,0.4); padding: 8px; }
-        .pi-upload-icon { color: #4b5563; margin-bottom: 8px; }
-        .pi-upload-label { font-size: 13px; font-weight: 600; color: #8b9ab0; margin: 0 0 4px; }
-        .pi-upload-hint { font-size: 11px; color: #4b5563; margin: 0; }
+        .pi-upload-zone:hover { border-color: var(--pi-primary); background: #F8FBF9; }
+        .pi-upload-zone--has-file { border-color: rgba(22,128,91,0.35); padding: 8px; }
+        .pi-upload-icon { color: var(--pi-text-secondary); margin-bottom: 8px; }
+        .pi-upload-label { font-size: 13px; font-weight: 600; color: var(--pi-text); margin: 0 0 4px; }
+        .pi-upload-hint { font-size: 11px; color: var(--pi-text-secondary); margin: 0; }
         .pi-screenshot-preview {
           max-width: 100%;
           max-height: 200px;
@@ -758,12 +786,12 @@ export function PaymentInstructions({
           gap: 6px;
           margin: 8px 0 0;
           font-size: 11px;
-          color: #34d399;
+          color: var(--pi-primary);
         }
         .pi-skeleton {
           height: 56px;
           border-radius: 10px;
-          background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+          background: linear-gradient(90deg, #F2F6F3 25%, #E4ECE7 50%, #F2F6F3 75%);
           background-size: 200% 100%;
           animation: pi-shimmer 1.4s infinite;
         }
@@ -771,8 +799,8 @@ export function PaymentInstructions({
 
         /* TxID */
         .pi-txid-requirements {
-          background: rgba(234,179,8,0.07);
-          border: 1px solid rgba(234,179,8,0.2);
+          background: #F8FBF9;
+          border: 1px solid var(--pi-border);
           border-radius: 9px;
           padding: 12px 14px;
           margin-bottom: 12px;
@@ -785,22 +813,22 @@ export function PaymentInstructions({
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.06em;
-          color: #fbbf24;
+          color: var(--pi-primary-dark);
           margin: 0 0 8px;
         }
         .pi-txid-req-list {
           margin: 0;
           padding: 0 0 0 16px;
           font-size: 12px;
-          color: #8b9ab0;
+          color: var(--pi-text-secondary);
           line-height: 1.8;
         }
         .pi-txid-req-list code {
           font-family: monospace;
-          background: rgba(0,0,0,0.25);
+          background: var(--pi-surface-alt);
           padding: 1px 5px;
           border-radius: 4px;
-          color: #fbbf24;
+          color: var(--pi-primary-dark);
           font-size: 11px;
         }
         .pi-txid-label {
@@ -809,7 +837,7 @@ export function PaymentInstructions({
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.06em;
-          color: #6b7280;
+          color: var(--pi-label);
           margin-bottom: 8px;
         }
         .pi-txid-input-wrap {
@@ -820,36 +848,36 @@ export function PaymentInstructions({
         .pi-txid-prefix-icon {
           position: absolute;
           left: 14px;
-          color: #4b5563;
+          color: var(--pi-text-secondary);
           pointer-events: none;
         }
         .pi-txid-input {
           width: 100%;
-          background: rgba(0,0,0,0.25);
-          border: 2px solid rgba(255,255,255,0.1);
+          background: #FFFFFF;
+          border: 1px solid var(--pi-border);
           border-radius: 10px;
           padding: 13px 44px;
           font-size: 18px;
           font-weight: 800;
           font-family: 'JetBrains Mono', monospace;
-          color: #f8fafc;
+          color: var(--pi-input);
           letter-spacing: 0.12em;
           outline: none;
-          transition: border-color 0.2s;
+          transition: border-color 0.2s, box-shadow 0.2s;
           text-transform: uppercase;
           box-sizing: border-box;
         }
-        .pi-txid-input:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.15); }
-        .pi-txid-input::placeholder { color: #374151; font-weight: 400; letter-spacing: 0; }
+        .pi-txid-input:focus { border-color: var(--pi-primary); box-shadow: 0 0 0 3px rgba(22,128,91,0.12); }
+        .pi-txid-input::placeholder { color: var(--pi-placeholder); font-weight: 400; letter-spacing: 0; }
         .pi-txid-valid-icon {
           position: absolute;
           right: 14px;
-          color: #10b981;
+          color: var(--pi-primary);
           pointer-events: none;
         }
         .pi-txid-char-count {
           font-size: 11px;
-          color: #4b5563;
+          color: var(--pi-text-secondary);
           text-align: right;
           margin: 6px 0 0;
         }
@@ -865,17 +893,17 @@ export function PaymentInstructions({
           line-height: 1.5;
         }
         .pi-alert--danger {
-          background: rgba(239,68,68,0.1);
-          border: 1px solid rgba(239,68,68,0.25);
-          color: #fca5a5;
+          background: #FFF7F7;
+          border: 1px solid #F5C7C5;
+          color: #9F1D1D;
         }
         .pi-alert--success {
-          background: rgba(16,185,129,0.1);
-          border: 1px solid rgba(16,185,129,0.25);
-          color: #6ee7b7;
+          background: #F1FAF5;
+          border: 1px solid #CDE7D8;
+          color: var(--pi-primary-dark);
         }
-        .pi-alert-title { font-weight: 700; margin: 0 0 2px; }
-        .pi-alert-desc { margin: 0; font-size: 12px; opacity: 0.8; }
+        .pi-alert-title { font-weight: 700; margin: 0 0 2px; color: inherit; }
+        .pi-alert-desc { margin: 0; font-size: 12px; opacity: 0.92; color: inherit; }
 
         /* Submit */
         .pi-submit-btn {
@@ -886,18 +914,22 @@ export function PaymentInstructions({
           width: 100%;
           padding: 15px;
           border-radius: 12px;
-          background: linear-gradient(135deg, #10b981, #059669);
+          background: var(--pi-primary);
           color: #fff;
           font-size: 15px;
           font-weight: 800;
           border: none;
           cursor: pointer;
-          transition: opacity 0.2s, transform 0.15s;
-          box-shadow: 0 4px 20px rgba(16,185,129,0.35);
+          transition: background 0.2s, transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+          box-shadow: 0 6px 18px rgba(22,128,91,0.22);
           letter-spacing: 0.01em;
         }
-        .pi-submit-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-2px); }
-        .pi-submit-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+        .pi-submit-btn:hover:not(:disabled) {
+          background: var(--pi-primary-dark);
+          transform: translateY(-1px);
+          box-shadow: 0 8px 22px rgba(22,128,91,0.26);
+        }
+        .pi-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
         .pi-spin { animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
       `}</style>

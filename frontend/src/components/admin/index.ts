@@ -9,6 +9,7 @@ export * from './StatusBadge';
 export * from './FormSection';
 export * from './StatCard';
 export * from './UserManagement';
+export * from './AdminProfile';
 export * from './ServiceBuilder';
 export * from './ApplicationManagement';
 export * from './PaymentSettings';

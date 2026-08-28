@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Modal } from './Modal';
 import { Drawer } from './Drawer';
+import { Pagination } from './Pagination';
 
 interface Registration {
   id: string;
@@ -46,6 +47,8 @@ interface Event {
 export function EventManagement() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [selectedEventRegs, setSelectedEventRegs] = useState<Event | null>(null);
@@ -176,6 +179,8 @@ export function EventManagement() {
     event.title_bn.toLowerCase().includes(searchTerm.toLowerCase()) ||
     event.location_en.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / itemsPerPage));
+  const paginatedEvents = filteredEvents.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -202,7 +207,7 @@ export function EventManagement() {
             type="text" 
             placeholder="Search by event title, location..." 
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             className="form-control"
             style={{ paddingLeft: '2.5rem', width: '100%', fontSize: '0.875rem' }}
           />
@@ -225,7 +230,7 @@ export function EventManagement() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.5rem' }}>
-          {filteredEvents.map(event => {
+          {paginatedEvents.map(event => {
             const formattedDate = new Date(event.event_date).toLocaleString('en-US', {
               month: 'short',
               day: 'numeric',
@@ -309,6 +314,16 @@ export function EventManagement() {
             );
           })}
         </div>
+      )}
+
+      {filteredEvents.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={filteredEvents.length}
+          itemsPerPage={itemsPerPage}
+        />
       )}
 
       {/* Editor Modal */}

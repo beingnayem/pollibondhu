@@ -78,6 +78,8 @@ export function ServiceBuilder() {
   const [certTemplateBn, setCertTemplateBn] = useState('');
   const [certFooterEn, setCertFooterEn] = useState('');
   const [certFooterBn, setCertFooterBn] = useState('');
+  const [chairmanName, setChairmanName] = useState('');
+  const [coChairmanName, setCoChairmanName] = useState('');
 
   // Status/Error notifications
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
@@ -138,6 +140,8 @@ export function ServiceBuilder() {
           setCertTemplateBn(svc.certificate_template.template_text_bn ?? '');
           setCertFooterEn(svc.certificate_template.footer_text_en ?? '');
           setCertFooterBn(svc.certificate_template.footer_text_bn ?? '');
+          setChairmanName(svc.certificate_template.chairman_name ?? '');
+          setCoChairmanName(svc.certificate_template.co_chairman_name ?? '');
         }
       })
       .catch(() => {
@@ -326,7 +330,9 @@ export function ServiceBuilder() {
           template_text_en: certTemplateEn.trim(),
           template_text_bn: certTemplateBn.trim(),
           footer_text_en: certFooterEn.trim() || null,
-          footer_text_bn: certFooterBn.trim() || null
+          footer_text_bn: certFooterBn.trim() || null,
+          chairman_name: chairmanName.trim() || null,
+          co_chairman_name: coChairmanName.trim() || null
         } : null
       };
 
@@ -353,6 +359,8 @@ export function ServiceBuilder() {
         setCertTemplateBn('');
         setCertFooterEn('');
         setCertFooterBn('');
+        setChairmanName('');
+        setCoChairmanName('');
       }
     } catch (err: any) {
       setNotification({
@@ -1102,6 +1110,18 @@ export function ServiceBuilder() {
               {/* Footer text */}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Chairman name for signature block</label>
+                  <input type="text" value={chairmanName} onChange={(e) => setChairmanName(e.target.value)} placeholder="e.g. Md. Rahman, Chairman" className="input-field" />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
+                  <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Co-Chairman name for signature block</label>
+                  <input type="text" value={coChairmanName} onChange={(e) => setCoChairmanName(e.target.value)} placeholder="e.g. Ms. Akter, Co-Chairman" className="input-field" />
+                </div>
+              </div>
+
+              {/* Footer text */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
                   <label style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Footer Note (English)</label>
                   <input 
                     type="text"
@@ -1145,6 +1165,8 @@ export function ServiceBuilder() {
               setCertTemplateBn('');
               setCertFooterEn('');
               setCertFooterBn('');
+              setChairmanName('');
+              setCoChairmanName('');
               setNotification(null);
             }}
             className="btn btn-secondary" 

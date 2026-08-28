@@ -9,11 +9,13 @@ from app.models.user import User
 from app.models.profile import Profile
 from app.core.permissions import Role, Permission, ROLE_PERMISSIONS
 from app.core.errors import ObjectNotFoundError, PermissionDeniedError
+from app.core.exceptions import ValidationError
 from app.schemas.admin_users import (
     AdminUserListResponse,
     AdminUserListItemResponse,
     UserUpdateRole,
     UserUpdateStatus,
+    AdminUserProfileUpdate,
 )
 from app.services.audit import record_audit
 
@@ -94,6 +96,38 @@ def get_admin_user_details(
     # No union isolation required in single-union mode
     pass
 
+    return user
+
+
+@router.put("/{user_id}", response_model=AdminUserListItemResponse)
+def update_admin_user_profile(
+    payload: AdminUserProfileUpdate,
+    user_id: uuid.UUID = Path(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(deps.check_permission(Permission.MANAGE_LOCAL_STAFF)),
+) -> Any:
+    """Update non-identity contact and address details for a user."""
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise ObjectNotFoundError(message="Target user account not found.")
+    if user.role == Role.SUPER_ADMIN and current_user.role != Role.SUPER_ADMIN:
+        raise PermissionDeniedError(message="Only SuperAdmins can update a SuperAdmin profile.", code="SUPER_ADMIN_PROTECTED")
+
+    changes = payload.model_dump(exclude_none=True)
+    if "phone" in changes:
+        duplicate = db.query(User).filter(User.phone == changes["phone"], User.id != user.id).first()
+        if duplicate:
+            raise ValidationError(message="That phone number is already registered.", code="PHONE_ALREADY_EXISTS")
+        user.phone = changes.pop("phone")
+
+    profile = user.profile
+    if not profile:
+        raise ObjectNotFoundError(message="Target user profile not found.")
+    for field, value in changes.items():
+        setattr(profile, field, value)
+    record_audit(db, current_user, "USER_PROFILE_UPDATED", "User", user.id, {"fields": list(payload.model_dump(exclude_none=True).keys())})
+    db.commit()
+    db.refresh(user)
     return user
 
 

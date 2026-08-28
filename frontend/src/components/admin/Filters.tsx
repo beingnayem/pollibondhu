@@ -30,15 +30,18 @@ export function Filters({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         style={{
-          padding: '0.625rem 1rem',
+          height: '42px',
+          padding: '0 2.5rem 0 0.875rem',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--surface-border)',
           outline: 'none',
           fontSize: '0.875rem',
+          lineHeight: '1',
           backgroundColor: 'var(--surface)',
           color: 'var(--text-primary)',
           cursor: 'pointer',
-          minWidth: '160px'
+          minWidth: '160px',
+          boxSizing: 'border-box'
         }}
       >
         {options.map((opt) => (

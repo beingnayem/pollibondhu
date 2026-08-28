@@ -1,4 +1,3 @@
-import os
 import pytest
 from fastapi import Depends
 from fastapi.testclient import TestClient
@@ -116,17 +115,13 @@ def test_certificate_issuance_and_verification_flow(setup_database):
     cert_data = app_item["certificate"]
     assert cert_data["certificate_number"].startswith("UP-")
     assert cert_data["verification_token"] is not None
-    assert cert_data["pdf_url"] is not None
-    assert cert_data["qr_code_url"] is not None
+    # The certificate is rendered as a self-contained HTML download, so no
+    # server-side PDF or QR image file is required.
+    assert cert_data["pdf_url"] is None
+    assert cert_data["qr_code_url"] is None
 
     token = cert_data["verification_token"]
     cert_num = cert_data["certificate_number"]
-
-    # Verify physical file existence
-    pdf_filename = f"{cert_num}.pdf"
-    qr_filename = f"{cert_num}.png"
-    assert os.path.exists(os.path.join("static", "certificates", pdf_filename))
-    assert os.path.exists(os.path.join("static", "qrcodes", qr_filename))
 
     # 6. Verify certificate via public endpoint
     verify_res = client.get(f"/api/v1/certificates/verify?token={token}")
@@ -142,7 +137,9 @@ def test_certificate_issuance_and_verification_flow(setup_database):
     # 7. Citizen 1 downloads certificate (succeeds)
     download_c1_res = client.get(f"/api/v1/certificates/download/{app_id}", headers=headers_citizen1)
     assert download_c1_res.status_code == 200
-    assert download_c1_res.headers["content-type"] == "application/pdf"
+    assert download_c1_res.headers["content-type"].startswith("text/html")
+    assert f"filename=\"{cert_num}.html\"" in download_c1_res.headers["content-disposition"]
+    assert "data:image/png;base64," in download_c1_res.text
 
     # 8. Admin downloads certificate (succeeds)
     download_admin_res = client.get(f"/api/v1/certificates/download/{app_id}", headers=headers_admin)
@@ -151,9 +148,3 @@ def test_certificate_issuance_and_verification_flow(setup_database):
     # 9. Citizen 2 attempts to download Citizen 1's certificate (fails 403)
     download_c2_res = client.get(f"/api/v1/certificates/download/{app_id}", headers=headers_citizen2)
     assert download_c2_res.status_code == 403
-
-    # Clean up generated files
-    if os.path.exists(os.path.join("static", "certificates", pdf_filename)):
-        os.remove(os.path.join("static", "certificates", pdf_filename))
-    if os.path.exists(os.path.join("static", "qrcodes", qr_filename)):
-        os.remove(os.path.join("static", "qrcodes", qr_filename))

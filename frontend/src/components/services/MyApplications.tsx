@@ -99,7 +99,7 @@ export function MyApplications() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Certificate_${trackingId || applicationId}.pdf`;
+      a.download = `Certificate_${trackingId || applicationId}.html`;
       document.body.appendChild(a);
       a.click();
       a.remove();

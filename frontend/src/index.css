@@ -514,7 +514,9 @@ a:hover {
 }
 .payment-settings-root .ps-card, .payv-root .payv-metric-card,
 .payv-root .payv-panel, .payment-settings-root .ps-preview-box,
-.pi-root .pi-section, .pi-root .pi-method-btn, .pi-root .pi-account-box {
+.pi-root .pi-section, .pi-root .pi-method-btn, .pi-root .pi-account-box,
+.pi-root .pi-txid-requirements, .pi-root .pi-instructions-body, .pi-root .pi-upload-zone,
+.pi-root .pi-amount-card, .pi-root .pi-alert, .pi-root .pi-no-accounts {
   background: var(--surface) !important;
   border-color: var(--surface-border) !important;
 }
@@ -526,8 +528,61 @@ a:hover {
 }
 .payment-settings-root .ps-textarea::placeholder, .payment-settings-root .ps-input::placeholder,
 .payv-root .payv-search-input::placeholder { color: var(--text-tertiary) !important; }
-.payment-settings-root .ps-preview-card, .pi-root .pi-section--highlight { background: var(--primary-light) !important; }
+.payment-settings-root .ps-preview-card { background: var(--surface) !important; }
+.pi-root .pi-section--highlight { background: var(--primary-light) !important; }
 .payment-settings-root .ps-preview-empty { color: var(--text-secondary) !important; }
+
+.pi-root .pi-amount-card { background: #FFFFFF !important; border: 1px solid #CBD8D2 !important; }
+.pi-root .pi-amount-label { color: #116344 !important; }
+.pi-root .pi-amount-value { color: #16805B !important; }
+.pi-root .pi-amount-ref { background: #E8EFEB !important; border-color: #CBD8D2 !important; color: #52665D !important; }
+.pi-root .pi-amount-ref code { color: #116344 !important; }
+.pi-root .pi-section { background: #FFFFFF !important; border-color: #CBD8D2 !important; }
+.pi-root .pi-section--highlight { background: #E8F5EF !important; border-color: #B8CAC1 !important; }
+.pi-root .pi-step-label { color: #12372A !important; }
+.pi-root .pi-required-badge { background: #FDECEC !important; color: #B42318 !important; border-color: #F3C7C3 !important; }
+.pi-root .pi-optional-badge { background: #E8EFEB !important; color: #52665D !important; border-color: #CBD8D2 !important; }
+.pi-root .pi-method-btn { background: #FFFFFF !important; border-color: #CBD8D2 !important; color: #52665D !important; }
+.pi-root .pi-method-btn:hover { border-color: #B8CAC1 !important; }
+.pi-root .pi-method-btn.active.pi-method-btn--bkash { background: #FFF1F7 !important; border-color: #E2136E !important; }
+.pi-root .pi-method-btn.active.pi-method-btn--nagad { background: #FFF7EA !important; border-color: #F7941D !important; }
+.pi-root .pi-method-badge.bkash { background: #FFF1F7 !important; color: #B10D56 !important; border-color: rgba(226,19,110,0.28) !important; }
+.pi-root .pi-method-badge.nagad { background: #FFF7EA !important; color: #C66A00 !important; border-color: rgba(247,148,29,0.28) !important; }
+.pi-root .pi-method-number { color: #17211D !important; }
+.pi-root .pi-method-check { color: #16805B !important; }
+.pi-root .pi-no-accounts { background: #FFF9EC !important; border-color: #F2E0B0 !important; color: #8A5A00 !important; }
+.pi-root .pi-account-box { background: #FFFFFF !important; border-color: #CBD8D2 !important; }
+.pi-root .pi-account-label { color: #1F3D33 !important; }
+.pi-root .pi-account-num { color: #17211D !important; }
+.pi-root .pi-copy-num-btn { background: #E8EFEB !important; color: #52665D !important; border-color: #CBD8D2 !important; }
+.pi-root .pi-copy-num-btn:hover { background: #DEE7E2 !important; color: #12372A !important; }
+.pi-root .pi-copy-num-btn.copied { background: #E8F5EF !important; color: #116344 !important; border-color: #B8CAC1 !important; }
+.pi-root .pi-instructions-toggle { color: #16805B !important; }
+.pi-root .pi-instructions-toggle:hover { color: #116344 !important; }
+.pi-root .pi-instructions-body { background: #F8FBF9 !important; border-color: #CBD8D2 !important; color: #52665D !important; }
+.pi-root .pi-upload-zone { background: #FFFFFF !important; border-color: #CBD8D2 !important; }
+.pi-root .pi-upload-zone:hover { background: #F8FBF9 !important; border-color: #16805B !important; }
+.pi-root .pi-upload-icon { color: #52665D !important; }
+.pi-root .pi-upload-label { color: #12372A !important; }
+.pi-root .pi-upload-hint { color: #52665D !important; }
+.pi-root .pi-file-name { color: #16805B !important; }
+.pi-root .pi-skeleton { background: linear-gradient(90deg, #F2F6F3 25%, #E4ECE7 50%, #F2F6F3 75%) !important; }
+.pi-root .pi-txid-requirements { background: #F8FBF9 !important; border-color: #CBD8D2 !important; }
+.pi-root .pi-txid-req-title { color: #116344 !important; }
+.pi-root .pi-txid-req-list { color: #52665D !important; }
+.pi-root .pi-txid-req-list code { background: #E8EFEB !important; color: #116344 !important; }
+.pi-root .pi-txid-label { color: #1F3D33 !important; }
+.pi-root .pi-txid-prefix-icon { color: #52665D !important; }
+.pi-root .pi-txid-input { background: #FFFFFF !important; border-color: #CBD8D2 !important; color: #17211D !important; }
+.pi-root .pi-txid-input:focus { border-color: #16805B !important; box-shadow: 0 0 0 3px rgba(22,128,91,0.12) !important; }
+.pi-root .pi-txid-input::placeholder { color: #8A9992 !important; }
+.pi-root .pi-txid-valid-icon { color: #16805B !important; }
+.pi-root .pi-txid-char-count { color: #52665D !important; }
+.pi-root .pi-alert--danger { background: #FFF7F7 !important; border-color: #F5C7C5 !important; color: #9F1D1D !important; }
+.pi-root .pi-alert--success { background: #F1FAF5 !important; border-color: #CDE7D8 !important; color: #116344 !important; }
+.pi-root .pi-submit-btn { background: #16805B !important; color: #FFFFFF !important; box-shadow: 0 6px 18px rgba(22,128,91,0.22) !important; }
+.pi-root .pi-submit-btn:hover:not(:disabled) { background: #116344 !important; box-shadow: 0 8px 22px rgba(22,128,91,0.26) !important; }
+.pi-root .pi-submit-btn:disabled { background: #94A39C !important; color: #F8FBF9 !important; opacity: 0.72 !important; }
 
 .auth-card {
   display: flex;

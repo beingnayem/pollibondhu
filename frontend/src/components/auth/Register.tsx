@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { apiClient } from '../../api/client';
-import { UserPlus, AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../common';
 
 export function Register() {
@@ -120,17 +120,21 @@ export function Register() {
 
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              padding: '0.75rem',
-              backgroundColor: 'var(--primary-light)',
-              color: 'var(--primary)',
-              borderRadius: 'var(--radius-md)',
-              marginBottom: '1rem',
-            }}
-          >
-            <UserPlus size={28} />
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <img
+              src="/furfuri_nagar.png"
+              alt="Furfuri Nagar Union Parishad"
+              style={{
+                width: '92px',
+                height: '92px',
+                objectFit: 'contain',
+                borderRadius: '24px',
+                padding: '10px',
+                background: 'linear-gradient(180deg, rgba(255,255,255,.95), rgba(236,253,245,.92))',
+                border: '1px solid rgba(21, 128, 61, 0.12)',
+                boxShadow: '0 16px 34px rgba(15, 23, 42, 0.08)',
+              }}
+            />
           </div>
           <h2 style={{ fontSize: '1.75rem', fontWeight: 800, margin: '0 0 0.5rem' }}>
             {t('auth.registerTitle')}

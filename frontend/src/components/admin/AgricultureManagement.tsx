@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
+import { Pagination } from './Pagination';
 import { 
   Sprout, 
   Search, 
@@ -34,6 +35,8 @@ export function AgricultureManagement() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [seasonFilter, setSeasonFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const [selectedCrop, setSelectedCrop] = useState<Crop | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -153,6 +156,8 @@ export function AgricultureManagement() {
   const totalCropsCount = crops.length;
   const rabiCount = crops.filter(c => c.season_en.toLowerCase().includes('rabi') || c.season_bn.includes('রবি')).length;
   const kharifCount = crops.filter(c => c.season_en.toLowerCase().includes('kharif') || c.season_bn.includes('খরিপ')).length;
+  const totalPages = Math.max(1, Math.ceil(crops.length / itemsPerPage));
+  const paginatedCrops = crops.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div className="container" style={{ padding: '2rem 0', animation: 'fadeIn 0.25s ease' }}>
@@ -213,7 +218,7 @@ export function AgricultureManagement() {
             type="text" 
             placeholder="Search crop by name, description..." 
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             className="form-control"
             style={{ paddingLeft: '2.75rem', width: '100%' }}
           />
@@ -222,7 +227,7 @@ export function AgricultureManagement() {
           <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Season:</span>
           <select 
             value={seasonFilter} 
-            onChange={(e) => setSeasonFilter(e.target.value)}
+            onChange={(e) => { setSeasonFilter(e.target.value); setCurrentPage(1); }}
             className="form-control"
             style={{ minWidth: '150px' }}
           >
@@ -260,7 +265,7 @@ export function AgricultureManagement() {
                 </td>
               </tr>
             ) : (
-              crops.map((crop) => (
+              paginatedCrops.map((crop) => (
                 <tr key={crop.id} style={{ borderBottom: '1px solid var(--surface-border)' }}>
                   <td style={{ padding: '1rem' }}>
                     <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{crop.name_en}</div>
@@ -307,10 +312,22 @@ export function AgricultureManagement() {
                   </td>
                 </tr>
               ))
-            )}
-          </tbody>
+          )}
+        </tbody>
         </table>
       </div>
+
+      {crops.length > 0 && (
+        <div style={{ marginTop: '1rem' }}>
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={crops.length}
+            itemsPerPage={itemsPerPage}
+          />
+        </div>
+      )}
 
       {/* Slide-over Drawer / Modal Form */}
       {isFormOpen && (

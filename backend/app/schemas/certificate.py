@@ -9,6 +9,8 @@ class CertificateTemplateSchema(BaseModel):
     template_text_bn: str = Field(..., min_length=1, description="Bangla body template text with placeholders")
     footer_text_en: str | None = Field(None, max_length=255, description="English footer note")
     footer_text_bn: str | None = Field(None, max_length=255, description="Bangla footer note")
+    chairman_name: str | None = Field(None, max_length=100, description="Chairman name printed on the certificate")
+    co_chairman_name: str | None = Field(None, max_length=100, description="Co-chairman name printed on the certificate")
 
 class CertificateResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

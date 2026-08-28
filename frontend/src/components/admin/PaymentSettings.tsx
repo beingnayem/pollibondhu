@@ -605,13 +605,16 @@ export function PaymentSettings() {
           width: 48px;
           height: 26px;
           border-radius: 999px;
-          background: rgba(255,255,255,0.1);
+          background: rgba(148,163,184,0.22);
           border: none;
           cursor: pointer;
-          transition: background 0.25s;
+          transition: background 0.25s ease, box-shadow 0.25s ease;
           flex-shrink: 0;
         }
-        .ps-toggle--on { background: #10b981; }
+        .ps-toggle--on {
+          background: linear-gradient(135deg, #0f766e, #14b8a6);
+          box-shadow: 0 0 0 3px rgba(20,184,166,0.12);
+        }
         .ps-toggle-knob {
           position: absolute;
           top: 3px;
@@ -635,73 +638,95 @@ export function PaymentSettings() {
         .ps-screenshot-status.on { color: #34d399; }
         .ps-screenshot-status.off { color: #8b9ab0; }
         .ps-preview-card {
-          background: rgba(16,185,129,0.04);
-          border-color: rgba(16,185,129,0.15);
+          background: var(--clr-surface, #ffffff);
+          border-color: var(--clr-border, #dce7e1);
+          box-shadow: var(--shadow-sm);
         }
         .ps-preview-title {
           display: flex;
           align-items: center;
           gap: 6px;
-          font-size: 12px;
+          font-size: 15px;
           font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.06em;
-          color: #10b981;
+          color: var(--text-primary);
           margin: 0 0 4px;
         }
         .ps-preview-subtitle {
           font-size: 12px;
-          color: #8b9ab0;
+          color: var(--text-secondary);
           margin: 0 0 16px;
+          line-height: 1.5;
         }
         .ps-preview-box {
-          background: rgba(0,0,0,0.2);
+          background: var(--surface-light);
           border-radius: 10px;
-          padding: 16px;
-          border: 1px solid rgba(255,255,255,0.06);
+          padding: 18px;
+          border: 1px solid var(--surface-border);
         }
-        .ps-preview-empty { color: #4b5563; font-size: 13px; margin: 0; }
+        .ps-preview-empty {
+          color: var(--text-secondary);
+          font-size: 13px;
+          margin: 0;
+          opacity: 0.9;
+        }
         .ps-preview-accounts {
           display: flex;
           flex-wrap: wrap;
           gap: 10px;
           margin-bottom: 12px;
+          align-items: stretch;
         }
         .ps-preview-method {
           display: flex;
           align-items: center;
           gap: 8px;
-          padding: 8px 14px;
-          border-radius: 8px;
+          padding: 10px 14px;
+          border-radius: 10px;
           font-size: 14px;
+          min-height: 44px;
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+          box-shadow: 0 4px 12px rgba(18,55,42,0.04);
+          background: var(--surface);
+          border: 1px solid var(--surface-border);
         }
         .ps-preview-method--bkash {
-          background: rgba(231,0,118,0.15);
-          border: 1px solid rgba(231,0,118,0.3);
+          border-left: 4px solid #E2136E;
         }
         .ps-preview-method--nagad {
-          background: rgba(255,138,0,0.15);
-          border: 1px solid rgba(255,138,0,0.3);
+          border-left: 4px solid #F7941D;
+        }
+        .ps-preview-method:hover {
+          transform: translateY(-1px);
+          background: var(--surface-light);
+          box-shadow: 0 6px 16px rgba(18,55,42,0.06);
         }
         .ps-preview-method-label {
           font-weight: 700;
           font-size: 12px;
           text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: var(--text-primary);
         }
-        .ps-preview-method--bkash .ps-preview-method-label { color: #e70076; }
-        .ps-preview-method--nagad .ps-preview-method-label { color: #ff8a00; }
+        .ps-preview-method--bkash .ps-preview-method-label { color: #B10D56; }
+        .ps-preview-method--nagad .ps-preview-method-label { color: #C66A00; }
         .ps-preview-method-number {
           font-family: 'JetBrains Mono', 'Fira Code', monospace;
-          font-weight: 600;
-          color: #e2e8f0;
-          letter-spacing: 0.05em;
+          font-weight: 700;
+          color: var(--text-primary);
+          letter-spacing: 0.02em;
+          font-size: 14px;
+          line-height: 1.2;
         }
         .ps-preview-instructions {
           font-size: 13px;
-          color: #8b9ab0;
+          color: var(--text-secondary);
           line-height: 1.6;
           margin: 0 0 12px;
           white-space: pre-wrap;
+          background: var(--surface-light);
+          border: 1px solid var(--surface-border);
+          border-radius: 10px;
+          padding: 12px 14px;
         }
         .ps-preview-screenshot-badge {
           display: inline-flex;
@@ -713,14 +738,14 @@ export function PaymentSettings() {
           font-weight: 600;
         }
         .ps-preview-screenshot-badge.required {
-          background: rgba(251,191,36,0.15);
-          border: 1px solid rgba(251,191,36,0.3);
-          color: #fbbf24;
+          background: #FFF7EA;
+          border: 1px solid rgba(247,148,29,0.28);
+          color: #C66A00;
         }
         .ps-preview-screenshot-badge.optional {
-          background: rgba(100,116,139,0.15);
-          border: 1px solid rgba(100,116,139,0.3);
-          color: #64748b;
+          background: #E8EFEB;
+          border: 1px solid var(--surface-border);
+          color: var(--text-secondary);
         }
         .ps-footer {
           display: flex;
@@ -733,16 +758,20 @@ export function PaymentSettings() {
           gap: 8px;
           padding: 12px 28px;
           border-radius: 10px;
-          background: linear-gradient(135deg, #10b981, #059669);
-          color: #fff;
+          background: linear-gradient(135deg, #0f766e, #14b8a6);
+          color: #f8fafc;
           font-size: 14px;
           font-weight: 700;
           border: none;
           cursor: pointer;
-          transition: opacity 0.2s, transform 0.15s;
-          box-shadow: 0 4px 16px rgba(16,185,129,0.3);
+          transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+          box-shadow: 0 10px 22px rgba(15,118,110,0.22);
         }
-        .ps-save-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+        .ps-save-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
+          filter: brightness(1.03);
+          box-shadow: 0 12px 26px rgba(15,118,110,0.28);
+        }
         .ps-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
         .spinner-icon { animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }

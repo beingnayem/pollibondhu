@@ -33,6 +33,7 @@ import {
   Search, 
   StatusBadge, 
   UserManagement,
+  AdminProfile,
   ServiceBuilder,
   ServiceManagement,
   ApplicationManagement,
@@ -50,7 +51,7 @@ import {
   AuditLogManagement
 } from './components/admin';
 import { ShomajFeed } from './components/shomaj';
-import { ServicesDirectory, VerifyCertificate, CitizenAnnouncements, CitizenPortal } from './components/services';
+import { ServicesDirectory, VerifyCertificate, CitizenAnnouncements, CitizenPortal, CitizenProfile } from './components/services';
 import { GlobalSearch, LanguageProvider } from './components/common';
 
 interface LandingWeather {
@@ -98,6 +99,7 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="/profile" element={<ProtectedRoute><CitizenLayout><CitizenProfile /></CitizenLayout></ProtectedRoute>} />
             <Route
               path="/shomaj"
               element={
@@ -218,6 +220,10 @@ export default function App() {
                   <AdminLayout><UserManagement /></AdminLayout>
                 </ProtectedRoute>
               }
+            />
+            <Route
+              path="/admin/profile"
+              element={<ProtectedRoute><AdminLayout><AdminProfile /></AdminLayout></ProtectedRoute>}
             />
             <Route
               path="/admin/services"
@@ -403,24 +409,24 @@ function FeatureCard({ icon, title, desc }: { icon: React.ReactNode; title: stri
 
 function AboutPage() {
   const principles = [
-    { icon: <Landmark size={20} />, title: 'Local-first governance', text: 'A clear digital front door for Union Parishad services, information, and accountability.' },
-    { icon: <HeartHandshake size={20} />, title: 'Made for every citizen', text: 'Bilingual content and straightforward workflows keep essential services approachable.' },
-    { icon: <Shield size={20} />, title: 'Trust by design', text: 'Verified certificates, transparent application tracking, and role-based administration.' }
+    { icon: <Landmark size={20} />, title: 'Local-first governance', text: 'A single digital front door for services, announcements, records, and ward support.' },
+    { icon: <HeartHandshake size={20} />, title: 'Citizen-friendly access', text: 'Bilingual workflows help citizens complete tasks without confusion or repeated visits.' },
+    { icon: <Shield size={20} />, title: 'Verified by design', text: 'Applications, certificates, payments, and records are trackable and accountable.' }
   ];
 
   return (
     <div className="container about-page page-shell">
       <section className="about-hero">
         <div className="about-hero-copy">
-          <span className="about-eyebrow">ABOUT POLLIBONDHU</span>
+          <span className="about-eyebrow">ABOUT FURFURI NAGAR</span>
           <h2>Digital services with a local heartbeat.</h2>
-          <p>PolliBondhu brings everyday Union Parishad services into one dependable, bilingual place for citizens, officers, and the communities they serve.</p>
+          <p>Furfuri Nagar Union Parishad management system brings everyday civic work into one dependable, bilingual place for citizens, staff, and elected leadership.</p>
           <Link to="/services" className="btn btn-primary">Explore services <ArrowRight size={16} /></Link>
         </div>
         <div className="about-hero-mark" aria-hidden="true"><Landmark size={64} /></div>
       </section>
 
-      <section className="about-principles" aria-label="PolliBondhu principles">
+      <section className="about-principles" aria-label="Furfuri Nagar principles">
         {principles.map((principle) => (
           <article className="about-principle card" key={principle.title}>
             <div className="about-principle-icon">{principle.icon}</div>
@@ -432,12 +438,28 @@ function AboutPage() {
 
       <section className="about-story">
         <div>
-          <span className="about-eyebrow">ONE CONNECTED PLATFORM</span>
+          <span className="about-eyebrow">FURFURI NAGAR LEADERSHIP</span>
           <h3>From application to outcome, without the runaround.</h3>
         </div>
-        <div className="about-story-copy">
+        <div className="about-story-copy" style={{ display: 'grid', gap: '1rem' }}>
           <p>Citizens can discover services, submit forms, follow progress, make manual MFS payments, and verify certificates. Parishad teams get focused tools to review applications, publish updates, manage community programs, and keep records moving.</p>
-          <p className="about-bangla">পল্লীবন্ধু নাগরিক ও পরিষদের মধ্যে সহজ, স্বচ্ছ এবং নির্ভরযোগ্য ডিজিটাল যোগাযোগ তৈরি করে।</p>
+          <p className="about-bangla">ফুরফুরি নগর ইউনিয়ন পরিষদের ডিজিটাল ব্যবস্থাপনা নাগরিক সেবা, প্রশাসনিক কাজ, এবং যাচাইকৃত নথি এক জায়গায় আনে।</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
+            <article className="card" style={{ padding: '1.25rem' }}>
+              <span className="about-eyebrow">CHAIRMAN</span>
+              <h4 style={{ margin: '0.35rem 0 0.5rem' }}>Abbas Mia</h4>
+              <p style={{ margin: 0 }}>“We want every citizen to receive fast, fair, and transparent service from the union office. The system helps us respond with accountability and dignity.”</p>
+            </article>
+            <article className="card" style={{ padding: '1.25rem' }}>
+              <span className="about-eyebrow">CO-CHAIRMAN</span>
+              <h4 style={{ margin: '0.35rem 0 0.5rem' }}>Koddus Ali</h4>
+              <p style={{ margin: 0 }}>“This platform supports ward-level coordination, public communication, and better follow-up so no citizen request is left behind.”</p>
+            </article>
+          </div>
+          <article className="card" style={{ padding: '1.25rem' }}>
+            <span className="about-eyebrow">MANAGEMENT SYSTEM</span>
+            <p style={{ margin: '0.35rem 0 0' }}>The Furfuri Nagar Union Parishad management system connects citizen profiles, service applications, certificates, staff roles, complaints, payments, announcements, and verification in one secure workspace. It is designed to reduce paperwork, improve record keeping, and create a cleaner service experience for the union community.</p>
+          </article>
         </div>
       </section>
     </div>
@@ -477,6 +499,7 @@ function AdminDashboard() {
   const engagementQuery = useQuery<EngagementAnalytics>({ queryKey: ['admin-analytics-engagement'], queryFn: () => apiClient.get('/analytics/engagement'), refetchInterval: 30000 });
   const overview = overviewQuery.data;
   const filteredActivities = (overview?.recent_applications || []).filter((activity) => `${activity.tracking_id || activity.id} ${activity.citizen_name} ${activity.service_name}`.toLowerCase().includes(searchVal.toLowerCase()));
+  const recentActivities = filteredActivities.slice(0, 10);
   const statusType = (status: string): 'success' | 'warning' | 'danger' | 'info' => {
     if (status === 'Approved' || status === 'Issued') return 'success';
     if (status === 'Rejected' || status === 'Payment Rejected') return 'danger';
@@ -485,8 +508,20 @@ function AdminDashboard() {
   };
 
   return (
-    <PageLayout title="Parishad Management Overview">
+    <PageLayout title="Furfuri Nagar Administration">
       {overviewQuery.isLoading ? <div className="card" style={{ textAlign: 'center' }}>Loading live analytics...</div> : overviewQuery.error ? <div className="card" style={{ color: 'var(--danger)' }}>Analytics unavailable. Refresh to try again.</div> : <>
+      <section style={{ position: 'relative', overflow: 'hidden', marginBottom: '1.5rem', padding: '1.75rem', borderRadius: 'var(--radius-lg)', color: '#f7fff3', background: 'linear-gradient(180deg, #8ccf63 0%, #5aa34a 28%, #2d6a45 100%)', boxShadow: '0 16px 32px rgba(6,78,59,.18)' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(115deg, rgba(255,255,255,.10) 0 18px, transparent 18px 46px)', opacity: 0.4 }} />
+        <div style={{ position: 'absolute', inset: 'auto -12% -34% -12%', height: '58%', borderRadius: '50% 50% 0 0', background: 'radial-gradient(circle at 50% 0, rgba(255,255,255,.25), transparent 64%)' }} />
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '1rem', maxWidth: '60rem' }}>
+          <img src="/furfuri_nagar.png" alt="Furfuri Nagar Union Parishad" style={{ width: '68px', height: '68px', objectFit: 'contain', borderRadius: '20px', padding: '8px', background: 'rgba(255,255,255,.92)', border: '1px solid rgba(255,255,255,.35)', boxShadow: '0 14px 32px rgba(15,23,42,.14)' }} />
+          <div style={{ textShadow: '0 1px 8px rgba(0,0,0,.24)', background: 'rgba(8, 35, 20, 0.18)', padding: '0.7rem 0.9rem', borderRadius: '16px' }}>
+            <p style={{ margin: 0, opacity: 1, color: 'rgba(245, 255, 245, 0.94)', fontSize: '.8rem', letterSpacing: '.12em', fontWeight: 700 }}>UNION PARISHAD COMMAND CENTRE</p>
+            <h2 style={{ margin: '.45rem 0', fontSize: '1.8rem', letterSpacing: '-.02em' }}>Furfuri Nagar at a glance</h2>
+            <p style={{ margin: 0, maxWidth: '650px', opacity: 1, color: 'rgba(247, 255, 244, 0.96)', lineHeight: 1.5 }}>Clear, real-time oversight of citizen services, payments, local issues, and community activity.</p>
+          </div>
+        </div>
+      </section>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
         <StatCard title="Citizens" value={String(overview?.total_citizens ?? 0)} change="Live total" changeType="neutral" icon={<Users size={20} />} />
         <StatCard title="Applications" value={String(overview?.applications ?? 0)} change={`${overview?.pending_applications ?? 0} pending`} changeType="neutral" icon={<FileText size={20} />} />
@@ -504,7 +539,7 @@ function AdminDashboard() {
           </div>
           <Search value={searchVal} onChange={setSearchVal} placeholder="Search recent applications..." />
         </div>
-        <div style={{ overflowX: 'auto' }}><table className="data-table"><thead><tr><th>Reference</th><th>Citizen</th><th>Service</th><th>Status</th><th>Date</th></tr></thead><tbody>{filteredActivities.map((activity) => <tr key={activity.id}><td>{activity.tracking_id || activity.id.slice(0, 8)}</td><td>{activity.citizen_name}</td><td>{activity.service_name}</td><td><StatusBadge status={activity.status} type={statusType(activity.status)} /></td><td>{new Date(activity.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{filteredActivities.length === 0 && <p style={{ textAlign: 'center', padding: '1.5rem' }}>No live applications found.</p>}</div>
+        <div style={{ overflowX: 'auto' }}><table className="data-table"><thead><tr><th>Reference</th><th>Citizen</th><th>Service</th><th>Status</th><th>Date</th></tr></thead><tbody>{recentActivities.map((activity) => <tr key={activity.id}><td>{activity.tracking_id || activity.id.slice(0, 8)}</td><td>{activity.citizen_name}</td><td>{activity.service_name}</td><td><StatusBadge status={activity.status} type={statusType(activity.status)} /></td><td>{new Date(activity.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{filteredActivities.length === 0 && <p style={{ textAlign: 'center', padding: '1.5rem' }}>No live applications found.</p>}{filteredActivities.length > 10 && <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', paddingTop: '1rem', flexWrap: 'wrap' }}><p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Showing the 10 most recent applications. Open the application page to view the full list.</p><Link to="/admin/applications" className="btn btn-secondary">View all applications <ArrowRight size={16} /></Link></div>}</div>
       </div>
 
       <div className="dashboard-analytics-grid">

@@ -14,12 +14,12 @@ export function Search({
   className = '',
 }: SearchProps) {
   return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: '320px' }} className={className}>
+    <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }} className={className}>
       <SearchIcon
-        size={18}
+        size={16}
         style={{
           position: 'absolute',
-          left: '0.875rem',
+          left: '0.95rem',
           top: '50%',
           transform: 'translateY(-50%)',
           color: 'var(--text-tertiary)',
@@ -33,7 +33,8 @@ export function Search({
         onChange={(e) => onChange(e.target.value)}
         style={{
           width: '100%',
-          padding: '0.625rem 1rem 0.625rem 2.375rem',
+          height: '42px',
+          padding: '0.625rem 1rem 0.625rem 2.5rem',
           borderRadius: 'var(--radius-md)',
           border: '1px solid var(--surface-border)',
           outline: 'none',

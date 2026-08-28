@@ -349,8 +349,15 @@ export function ApplicationManagement() {
       </div>
 
       {/* Filter and Sorting bar */}
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ position: 'relative', flex: '1 1 240px' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.6fr) repeat(3, minmax(0, 1fr))',
+          gap: '0.875rem',
+          alignItems: 'end',
+        }}
+      >
+        <div style={{ position: 'relative', minWidth: 0 }}>
           <SearchIcon size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)', pointerEvents: 'none' }} />
           <input
             id="app-search"
@@ -359,26 +366,39 @@ export function ApplicationManagement() {
             value={searchText}
             onChange={e => handleSearchChange(e.target.value)}
             style={{
-              paddingLeft: '2.25rem', paddingRight: '0.875rem', height: '38px', width: '100%',
-              borderRadius: 'var(--radius-md)', border: '1px solid var(--surface-border)',
-              backgroundColor: 'var(--surface)', color: 'var(--text-primary)',
-              fontSize: '0.8125rem', outline: 'none', boxSizing: 'border-box'
+              paddingLeft: '2.25rem',
+              paddingRight: '0.875rem',
+              height: '42px',
+              width: '100%',
+              borderRadius: 'var(--radius-md)',
+              border: '1px solid var(--surface-border)',
+              backgroundColor: 'var(--surface)',
+              color: 'var(--text-primary)',
+              fontSize: '0.8125rem',
+              outline: 'none',
+              lineHeight: '1',
+              boxSizing: 'border-box'
             }}
           />
         </div>
         
         {/* Service filter */}
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', minWidth: 0 }}>
           <Filter size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)', pointerEvents: 'none' }} />
           <select
             id="app-service-filter"
             value={filterService}
             onChange={e => handleServiceFilterChange(e.target.value)}
             style={{
-              paddingLeft: '2.25rem', paddingRight: '1.75rem', height: '38px',
+              paddingLeft: '2.25rem',
+              paddingRight: '1.75rem',
+              height: '42px',
+              width: '100%',
               borderRadius: 'var(--radius-md)', border: '1px solid var(--surface-border)',
               backgroundColor: 'var(--surface)', color: 'var(--text-primary)',
-              fontSize: '0.8125rem', cursor: 'pointer', minWidth: '160px'
+              fontSize: '0.8125rem', cursor: 'pointer', minWidth: 0,
+              lineHeight: '1',
+              boxSizing: 'border-box'
             }}
           >
             <option value="">All Services</option>
@@ -387,17 +407,22 @@ export function ApplicationManagement() {
         </div>
 
         {/* Status filter */}
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', minWidth: 0 }}>
           <Filter size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)', pointerEvents: 'none' }} />
           <select
             id="app-status-filter"
             value={filterStatus}
             onChange={e => handleStatusFilterChange(e.target.value)}
             style={{
-              paddingLeft: '2.25rem', paddingRight: '1.75rem', height: '38px',
+              paddingLeft: '2.25rem',
+              paddingRight: '1.75rem',
+              height: '42px',
+              width: '100%',
               borderRadius: 'var(--radius-md)', border: '1px solid var(--surface-border)',
               backgroundColor: 'var(--surface)', color: 'var(--text-primary)',
-              fontSize: '0.8125rem', cursor: 'pointer', minWidth: '160px'
+              fontSize: '0.8125rem', cursor: 'pointer', minWidth: 0,
+              lineHeight: '1',
+              boxSizing: 'border-box'
             }}
           >
             <option value="">All Statuses</option>
@@ -406,17 +431,22 @@ export function ApplicationManagement() {
         </div>
 
         {/* Sort selection */}
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: 'relative', minWidth: 0 }}>
           <ArrowUpDown size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)', pointerEvents: 'none' }} />
           <select
             id="app-sort"
             value={sortOption}
             onChange={e => handleSortChange(e.target.value)}
             style={{
-              paddingLeft: '2.25rem', paddingRight: '1.75rem', height: '38px',
+              paddingLeft: '2.25rem',
+              paddingRight: '1.75rem',
+              height: '42px',
+              width: '100%',
               borderRadius: 'var(--radius-md)', border: '1px solid var(--surface-border)',
               backgroundColor: 'var(--surface)', color: 'var(--text-primary)',
-              fontSize: '0.8125rem', cursor: 'pointer', minWidth: '160px'
+              fontSize: '0.8125rem', cursor: 'pointer', minWidth: 0,
+              lineHeight: '1',
+              boxSizing: 'border-box'
             }}
           >
             <option value="created_at_desc">Newest First</option>

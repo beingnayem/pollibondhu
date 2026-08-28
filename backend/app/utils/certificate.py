@@ -1,339 +1,167 @@
-import os
+"""Premium, service-aware HTML certificates generated on demand."""
+
+from __future__ import annotations
+
+import base64
+import html
+import io
 import re
 import uuid
 from datetime import datetime
-from sqlalchemy.orm import Session
-from sqlalchemy import text, func
-import qrcode
+from functools import lru_cache
+from pathlib import Path
 
-from reportlab.lib.pagesizes import letter, A4
-from reportlab.lib import colors
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image, Table, TableStyle
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
+import qrcode
+from sqlalchemy import func, text
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.models.union import Union
-from app.models.user import User
 from app.models.application import ServiceApplication
 from app.models.certificate import Certificate
+from app.models.union import Union
+from app.models.user import User
 from app.services.audit import record_audit
 
-# Register Bengali unicode font to handle English & Bangla characters correctly in PDF
-FONTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "static", "fonts")
-FONT_PATH = os.path.join(FONTS_DIR, "NotoSansBengali.ttf")
-
-if os.path.exists(FONT_PATH):
-    pdfmetrics.registerFont(TTFont("BengaliFont", FONT_PATH))
-else:
-    # Fallback to Helvetica if font file is missing
-    pass
 
 def get_next_certificate_number(db: Session) -> tuple[str, int]:
-    """
-    Fetches the next certificate number in a concurrency-safe manner using a DB sequence.
-    Falls back to a Max(id_seq) query for SQLite/testing.
-    """
-    year = datetime.now().year
-    if db.bind.dialect.name == "postgresql":
-        result = db.execute(text("SELECT nextval('certificate_number_seq')"))
-        seq_val = result.scalar()
-    else:
-        # Fallback for SQLite/Test env
-        max_val = db.query(func.max(Certificate.id_seq)).scalar() or 0
-        seq_val = max_val + 1
-    return f"UP-{year}-{seq_val:06d}", seq_val
+    sequence = (
+        db.execute(text("SELECT nextval('certificate_number_seq')")).scalar()
+        if db.bind.dialect.name == "postgresql"
+        else (db.query(func.max(Certificate.id_seq)).scalar() or 0) + 1
+    )
+    return f"UP-{datetime.now().year}-{sequence:06d}", sequence
 
-def safe_format(text_template: str, context: dict) -> str:
-    """
-    Safely formats text template placeholders (e.g. {applicant_name}) with context variables.
-    Prevents KeyError crashes if a placeholder is missing or typed incorrectly.
-    """
-    if not text_template:
+
+def safe_format(template: str, context: dict[str, str]) -> str:
+    return re.sub(
+        r"\{([^{}]+)\}",
+        lambda item: str(context.get(item.group(1), item.group(0))),
+        template or "",
+    )
+
+
+@lru_cache(maxsize=1)
+def _logo_data_uri() -> str:
+    logo_path = Path(__file__).resolve().parents[3] / "frontend" / "public" / "furfuri_nagar.png"
+    if not logo_path.exists():
         return ""
-    return re.sub(r'\{([^{}]+)\}', lambda m: str(context.get(m.group(1), m.group(0))), text_template)
+    return "data:image/png;base64," + base64.b64encode(logo_path.read_bytes()).decode("ascii")
 
-def generate_certificate_pdf_and_qr(db: Session, application: ServiceApplication, issued_by: User) -> Certificate:
-    """
-    Generates a unique Certificate record, including:
-      1. Concurrency-safe unique certificate number.
-      2. Cryptographically secure random verification token.
-      3. A verification QR code pointing to the public portal.
-      4. A high-fidelity PDF with decorative borders, metadata, and bilingual text support.
-    """
-    # Create static directories if they don't exist
-    os.makedirs("static/certificates", exist_ok=True)
-    os.makedirs("static/qrcodes", exist_ok=True)
 
-    # 1. Fetch template from form
-    service_form = application.form
-    template_config = service_form.certificate_template or {}
-    
-    title_en = template_config.get("title_en", "Certificate of Approval")
-    title_bn = template_config.get("title_bn", "অনুমোদন পত্র")
-    body_en_template = template_config.get("template_text_en", "This is to certify that the application submitted by {applicant_name} is approved.")
-    body_bn_template = template_config.get("template_text_bn", "এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {applicant_name_bn} কর্তৃক দাখিলকৃত আবেদনটি অনুমোদিত হয়েছে।")
-    footer_en = template_config.get("footer_text_en", "This is a computer-generated certificate. No signature required.")
-    footer_bn = template_config.get("footer_text_bn", "এটি একটি কম্পিউটার জেনারেটেড সার্টিফিকেট। কোনো স্বাক্ষরের প্রয়োজন নেই।")
+def _qr(token: str) -> str:
+    image = io.BytesIO()
+    qrcode.make(f"{settings.FRONTEND_URL.rstrip('/')}/verify-certificate?token={token}").save(
+        image,
+        format="PNG",
+    )
+    return "data:image/png;base64," + base64.b64encode(image.getvalue()).decode("ascii")
 
-    # 2. Get Union metadata
-    union = db.query(Union).first()
-    union_name_en = union.name_en if union else "Union Parishad"
-    union_name_bn = union.name_bn if union else "ইউনিয়ন পরিষদ"
-    upazila = union.upazila if union else ""
-    district = union.district if union else ""
 
-    # 3. Compile context for placeholder interpolation
-    citizen_profile = application.citizen.profile
-    
+def render_certificate_html(db: Session, application: ServiceApplication, certificate: Certificate) -> str:
+    union, profile, service = db.query(Union).first(), application.citizen.profile, application.form
+    template = service.certificate_template or {}
+
     context = {
-        "certificate_number": "", # Will fill below
+        "certificate_number": certificate.certificate_number,
         "tracking_id": application.tracking_id or "",
-        "issued_date": datetime.now().strftime("%Y-%m-%d"),
-        "union_name_en": union_name_en,
-        "union_name_bn": union_name_bn,
-        "upazila": upazila,
-        "district": district,
-        "applicant_name_en": citizen_profile.full_name_en if citizen_profile else application.citizen.phone,
-        "applicant_name_bn": citizen_profile.full_name_bn if citizen_profile else "আবেদনকারী",
+        "issued_date": certificate.issued_at.strftime("%d %B %Y"),
+        "union_name_en": "Furfuri Nagar Union Parishad",
+        "union_name_bn": "ফুরফুরি নগর ইউনিয়ন পরিষদ",
+        "upazila": union.upazila if union else "",
+        "district": union.district if union else "",
+        "applicant_name_en": profile.full_name_en if profile else application.citizen.phone,
+        "applicant_name_bn": profile.full_name_bn if profile else "আবেদনকারী",
+        "ward_number": str(profile.ward_number or "") if profile else "",
+        "village": profile.village if profile else "",
     }
-    
-    # Merge citizen profile fields
-    if citizen_profile:
-        context["nid"] = citizen_profile.nid or ""
-        context["brn"] = citizen_profile.brn or ""
-        context["ward_number"] = str(citizen_profile.ward_number)
-        context["village"] = citizen_profile.village or ""
-        
-    # Merge submitted values from form
-    for k, v in application.submitted_values.items():
-        context[k] = str(v)
-
-    # 4. Generate numbering and token
-    cert_num, seq_val = get_next_certificate_number(db)
-    context["certificate_number"] = cert_num
-    ver_token = uuid.uuid4().hex
-
-    # 5. Format body text
-    body_en = safe_format(body_en_template, context)
-    body_bn = safe_format(body_bn_template, context)
-
-    # 6. Generate QR Code pointing to public verification endpoint
-    verification_url = f"{settings.FRONTEND_URL}/verify-certificate?token={ver_token}"
-    qr = qrcode.QRCode(version=1, box_size=10, border=1)
-    qr.add_data(verification_url)
-    qr.make(fit=True)
-    
-    qr_img = qr.make_image(fill_color="black", back_color="white")
-    qr_filename = f"{cert_num}.png"
-    qr_path = os.path.join("static", "qrcodes", qr_filename)
-    qr_img.save(qr_path)
-
-    # 7. Render PDF using ReportLab
-    pdf_filename = f"{cert_num}.pdf"
-    pdf_path = os.path.join("static", "certificates", pdf_filename)
-    
-    # A4 dimensions in points: 595.27 x 841.89 (Portrait)
-    doc = SimpleDocTemplate(
-        pdf_path,
-        pagesize=A4,
-        rightMargin=40,
-        leftMargin=40,
-        topMargin=40,
-        bottomMargin=40
+    context.update(
+        {
+            str(key): ", ".join(map(str, value)) if isinstance(value, list) else str(value)
+            for key, value in (application.submitted_values or {}).items()
+            if value not in (None, "")
+        }
     )
 
-    # Use registered BengaliFont if available
-    font_name = "BengaliFont" if os.path.exists(FONT_PATH) else "Helvetica"
-    font_bold_name = "BengaliFont" if os.path.exists(FONT_PATH) else "Helvetica-Bold"
-
-    styles = getSampleStyleSheet()
-    
-    # Custom styles mapping the font
-    title_style = ParagraphStyle(
-        'CertHeaderTitle',
-        parent=styles['Normal'],
-        fontName=font_bold_name,
-        fontSize=20,
-        leading=26,
-        alignment=1, # Center
-        textColor=colors.HexColor("#065f46") # Emerald Green
+    esc = lambda value: html.escape(str(value), quote=True)
+    logo_uri = _logo_data_uri()
+    logo_fallback = f"{settings.FRONTEND_URL.rstrip('/')}/furfuri_nagar.png"
+    logo_markup = (
+        f'<img class="logo" src="{logo_uri}" alt="Furfuri Nagar Union Parishad logo" onerror="if(!this.dataset.fallbackShown){{this.dataset.fallbackShown=1;this.src=\'{esc(logo_fallback)}\'}}">'
+        if logo_uri
+        else f'<img class="logo" src="{esc(logo_fallback)}" alt="Furfuri Nagar Union Parishad logo">'
     )
-    
-    subtitle_style = ParagraphStyle(
-        'CertHeaderSubtitle',
-        parent=styles['Normal'],
-        fontName=font_name,
-        fontSize=11,
-        leading=16,
-        alignment=1, # Center
-        textColor=colors.HexColor("#374151") # Dark Grey
+    details = "".join(
+        f'<article class="detail"><span>{esc(field.label_en)}<small>{esc(field.label_bn)}</small></span><b>{esc(context[field.name])}</b></article>'
+        for field in service.fields
+        if context.get(field.name)
+    ) or '<article class="detail"><span>Application details</span><b>—</b></article>'
+
+    body_en = esc(
+        safe_format(
+            template.get("template_text_en", "This certifies that {applicant_name_en}."),
+            context,
+        )
     )
-
-    cert_name_style = ParagraphStyle(
-        'CertName',
-        parent=styles['Normal'],
-        fontName=font_bold_name,
-        fontSize=16,
-        leading=22,
-        alignment=1, # Center
-        textColor=colors.HexColor("#b45309"), # Amber/Gold
-        spaceBefore=15,
-        spaceAfter=15
+    body_bn = esc(
+        safe_format(
+            template.get(
+                "template_text_bn",
+                "এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {applicant_name_bn}-এর আবেদন অনুমোদিত হয়েছে।",
+            ),
+            context,
+        )
     )
+    chairman = esc(template.get("chairman_name") or "Abbas Mia")
+    co_chairman = esc(template.get("co_chairman_name") or "Koddus Ali")
 
-    body_style = ParagraphStyle(
-        'CertBody',
-        parent=styles['Normal'],
-        fontName=font_name,
-        fontSize=11,
-        leading=18,
-        alignment=4, # Justified
-        textColor=colors.HexColor("#1f2937"),
-        spaceAfter=12
-    )
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>{esc(certificate.certificate_number)}</title><style>
+@page{{size:A4;margin:10mm}}
+*{{box-sizing:border-box}}
+body{{margin:0;background:#eef1ef;color:#17202b;font-family:Georgia,'Noto Serif Bengali',serif}}
+.certificate{{width:190mm;min-height:277mm;margin:auto;padding:15mm 16mm;background:#fff;border:1px solid #bd963d;outline:2px solid #174940;outline-offset:-9px}}
+header,.title,.footer{{text-align:center}}
+.brand{{display:flex;flex-direction:column;align-items:center;gap:8px}}
+.logo{{width:68px;height:68px;object-fit:contain;border-radius:18px;border:1px solid rgba(23,73,64,.2);background:#fff;box-shadow:0 10px 30px rgba(23,73,64,.08)}}
+.seal{{width:72px;height:72px;margin:auto;border:2px solid #bd963d;border-radius:18px;display:grid;place-items:center;font-weight:700;color:#174940;background:linear-gradient(180deg,#fff,#f4efe0)}}
+h1{{font-size:20px;color:#174940;margin:0}}
+.bangla{{margin:0;color:#63706d}}
+.ribbon{{display:inline-block;margin-top:16px;padding:6px 16px;background:#174940;color:#fff;font:700 10px Arial;letter-spacing:1px}}
+h2{{margin:10px 0 2px;color:#8a621b;font-size:23px;text-transform:uppercase}}
+.meta{{display:flex;justify-content:space-between;gap:12px;margin:17px 0;padding:10px 0;border-block:1px solid #d7c18c;font:11px Arial}}
+.meta span,small{{display:block;color:#6d7b80;font-size:9px;margin-top:2px}}
+.body{{margin:19px 0;line-height:1.75;font-size:13px;white-space:pre-line}}
+.details{{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:8px}}
+.detail{{padding:10px 12px;border-left:3px solid #bd963d;background:#f6f8f6;font:11px Arial;display:flex;justify-content:space-between;gap:12px}}
+.detail b{{color:#174940;text-align:right}}
+.signatures{{display:grid;grid-template-columns:1fr 1fr 100px;gap:20px;align-items:end;margin-top:28px;font:11px Arial}}
+.sign{{border-top:1px solid #32433e;padding-top:7px;text-align:center}}
+.signature-name{{display:block;color:#174940;font:400 24px/1.05 'Brush Script MT','Segoe Script','Snell Roundhand',cursive;letter-spacing:.02em;transform:rotate(-2deg);margin-bottom:4px}}
+.signature-line{{width:78%;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,rgba(23,73,64,.75),transparent)}}
+.qr{{text-align:center;font-size:9px;color:#174940}}
+.qr img{{display:block;width:88px;height:88px;margin:auto}}
+.footer{{margin-top:14px;padding-top:10px;border-top:1px solid #d7c18c;color:#68756f;font:10px Arial}}
+@media print{{body{{background:#fff}}}}
+</style></head><body><main class="certificate"><header><div class="brand">{logo_markup}<h1>{esc(context['union_name_en']).upper()}</h1><p class="bangla">{esc(context['union_name_bn'])}</p><p class="bangla">{esc(context['upazila'])}, {esc(context['district'])}</p></div></header><section class="title"><span class="ribbon">OFFICIAL SERVICE CERTIFICATE</span><h2>{esc(template.get('title_en', service.title_en))}</h2><p>{esc(template.get('title_bn', service.title_bn))}</p></section><section class="meta"><div><span>CERTIFICATE NO.</span>{esc(certificate.certificate_number)}</div><div><span>SERVICE / MODULE</span>{esc(service.title_en)}</div><div><span>ISSUED ON</span>{esc(context['issued_date'])}</div></section><section class="body">{body_en}<br><br>{body_bn}</section><h3>Certified service details / সেবার তথ্য</h3><section class="details">{details}</section><section class="signatures"><div class="sign"><span class="signature-name">{chairman}</span><div class="signature-line"></div><span>Chairman, Furfuri Nagar Union Parishad</span></div><div class="sign"><span class="signature-name">{co_chairman}</span><div class="signature-line"></div><span>Co-Chairman, Furfuri Nagar Union Parishad</span></div><div class="qr"><img src="{_qr(certificate.verification_token)}" alt="Certificate QR code">Scan to verify</div></section><footer class="footer">{esc(template.get('footer_text_en') or 'This digitally generated certificate is valid when verified by QR code.')}<br>{esc(template.get('footer_text_bn') or 'কিউআর কোডের মাধ্যমে যাচাইকৃত এই ডিজিটাল সনদটি বৈধ।')}</footer></main></body></html>"""
 
-    meta_style = ParagraphStyle(
-        'CertMeta',
-        parent=styles['Normal'],
-        fontName=font_name,
-        fontSize=10,
-        leading=14,
-        textColor=colors.HexColor("#4b5563")
-    )
 
-    footer_style = ParagraphStyle(
-        'CertFooter',
-        parent=styles['Normal'],
-        fontName=font_name,
-        fontSize=8,
-        leading=12,
-        alignment=1,
-        textColor=colors.HexColor("#9ca3af")
-    )
-
-    story = []
-
-    # 7.1 Header (Logo / Emblem Placeholder + Union Name)
-    story.append(Paragraph(union_name_en.upper(), title_style))
-    story.append(Paragraph(union_name_bn, title_style))
-    story.append(Spacer(1, 4))
-    story.append(Paragraph(f"Upazila: {upazila}, District: {district}", subtitle_style))
-    story.append(Spacer(1, 10))
-
-    # Divider line
-    divider = Table([[""]], colWidths=[515])
-    divider.setStyle(TableStyle([
-        ('LINEBELOW', (0,0), (-1,-1), 1, colors.HexColor("#065f46")),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 0),
-        ('TOPPADDING', (0,0), (-1,-1), 0),
-    ]))
-    story.append(divider)
-    story.append(Spacer(1, 15))
-
-    # 7.2 Certificate Title
-    story.append(Paragraph(f"{title_en} / {title_bn}", cert_name_style))
-    story.append(Spacer(1, 10))
-
-    # 7.3 Meta Details Table (Certificate Number, Tracking ID, Date)
-    meta_data = [
-        [
-            Paragraph(f"<b>Certificate No:</b> {cert_num}", meta_style),
-            Paragraph(f"<b>Date:</b> {context['issued_date']}", meta_style)
-        ],
-        [
-            Paragraph(f"<b>Tracking ID:</b> {context['tracking_id']}", meta_style),
-            ""
-        ]
-    ]
-    meta_table = Table(meta_data, colWidths=[257, 258])
-    meta_table.setStyle(TableStyle([
-        ('VALIGN', (0,0), (-1,-1), 'TOP'),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 4),
-        ('TOPPADDING', (0,0), (-1,-1), 4),
-    ]))
-    story.append(meta_table)
-    story.append(Spacer(1, 20))
-
-    # 7.4 English Body Content
-    story.append(Paragraph(body_en, body_style))
-    story.append(Spacer(1, 10))
-
-    # 7.5 Bangla Body Content
-    story.append(Paragraph(body_bn, body_style))
-    story.append(Spacer(1, 40))
-
-    # 7.6 Footer Row (Chairman Signature on Left, QR Code on Right)
-    footer_cols = [
-        [
-            Spacer(1, 40),
-            Table([[""]], colWidths=[180], rowHeights=[1]), # line for signature
-            Spacer(1, 4),
-            Paragraph("<b>Union Parishad Chairman</b>", meta_style),
-            Paragraph(union_name_en, meta_style),
-            Paragraph("Union Parishad, Bangladesh", meta_style)
-        ],
-        [
-            Image(qr_path, width=80, height=80),
-            Spacer(1, 4),
-            Paragraph("Scan to verify authenticity", footer_style)
-        ]
-    ]
-    
-    footer_table_data = [
-        [footer_cols[0], footer_cols[1]]
-    ]
-    
-    footer_table = Table(footer_table_data, colWidths=[350, 165])
-    footer_table.setStyle(TableStyle([
-        ('VALIGN', (0,0), (-1,-1), 'BOTTOM'),
-        ('ALIGN', (1,0), (1,0), 'RIGHT'),
-        ('BOTTOMPADDING', (0,0), (-1,-1), 0),
-        ('TOPPADDING', (0,0), (-1,-1), 0),
-    ]))
-    story.append(footer_table)
-    story.append(Spacer(1, 30))
-
-    # 7.7 System Disclaimer Footer
-    story.append(Paragraph(f"{footer_en}<br/>{footer_bn}", footer_style))
-
-    # Draw Border & Background callback
-    def draw_border_and_background(canvas, doc):
-        canvas.saveState()
-        # Outer thick border
-        canvas.setStrokeColor(colors.HexColor("#065f46")) # Emerald Green
-        canvas.setLineWidth(3)
-        canvas.rect(20, 20, doc.pagesize[0] - 40, doc.pagesize[1] - 40)
-        # Inner thin border
-        canvas.setStrokeColor(colors.HexColor("#b45309")) # Gold/Amber
-        canvas.setLineWidth(1)
-        canvas.rect(24, 24, doc.pagesize[0] - 48, doc.pagesize[1] - 48)
-        
-        # Subtle watermark text
-        canvas.setFont(font_name, 60)
-        canvas.setFillColor(colors.HexColor("#f3f4f6"), alpha=0.3)
-        # Center watermark in middle of page
-        canvas.drawCentredString(doc.pagesize[0]/2.0, doc.pagesize[1]/2.0, "VERIFIED CERTIFICATE")
-        canvas.restoreState()
-
-    # Build the document
-    doc.build(story, onFirstPage=draw_border_and_background)
-
-    # 8. Store in Database
+def generate_certificate_and_qr(db: Session, application: ServiceApplication, issued_by: User) -> Certificate:
+    number, sequence = get_next_certificate_number(db)
     certificate = Certificate(
         application_id=application.id,
-        certificate_number=cert_num,
-        verification_token=ver_token,
+        certificate_number=number,
+        verification_token=uuid.uuid4().hex,
         issued_by_id=issued_by.id,
-        pdf_path=pdf_path,
-        qr_code_path=qr_path,
+        id_seq=sequence,
         is_active=True,
-        id_seq=seq_val
     )
     db.add(certificate)
-    record_audit(db, issued_by, "CERTIFICATE_GENERATED", "Certificate", certificate.id, {"certificate_number": certificate.certificate_number, "application_id": str(application.id)})
-    db.commit()
-    db.refresh(certificate)
-
+    db.flush()
+    record_audit(
+        db,
+        issued_by,
+        "CERTIFICATE_GENERATED",
+        "Certificate",
+        certificate.id,
+        {"certificate_number": number, "application_id": str(application.id)},
+    )
     return certificate

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Modal } from './Modal';
 import { Drawer } from './Drawer';
+import { Pagination } from './Pagination';
 
 interface SurveyOption {
   id?: string;
@@ -70,6 +71,8 @@ interface SurveyAnalytics {
 export function SurveyManagement() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedSurveyAnalytics, setSelectedSurveyAnalytics] = useState<Survey | null>(null);
 
@@ -230,6 +233,8 @@ export function SurveyManagement() {
     s.title_en.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.title_bn.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  const totalPages = Math.max(1, Math.ceil(filteredSurveys.length / itemsPerPage));
+  const paginatedSurveys = filteredSurveys.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -256,7 +261,7 @@ export function SurveyManagement() {
             type="text" 
             placeholder="Search by survey title..." 
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
             className="form-control"
             style={{ paddingLeft: '2.5rem', width: '100%', fontSize: '0.875rem' }}
           />
@@ -279,7 +284,7 @@ export function SurveyManagement() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.5rem' }}>
-          {filteredSurveys.map(s => {
+          {paginatedSurveys.map(s => {
             const expDate = s.expires_at ? new Date(s.expires_at).toLocaleDateString() : 'Never expires';
             return (
               <div 
@@ -344,6 +349,16 @@ export function SurveyManagement() {
             );
           })}
         </div>
+      )}
+
+      {!isLoading && filteredSurveys.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={filteredSurveys.length}
+          itemsPerPage={itemsPerPage}
+        />
       )}
 
       {/* Editor Modal */}

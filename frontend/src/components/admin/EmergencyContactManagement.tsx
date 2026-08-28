@@ -13,6 +13,7 @@ import {
   PhoneCall
 } from 'lucide-react';
 import { Modal } from './Modal';
+import { Pagination } from './Pagination';
 
 interface EmergencyContact {
   id: string;
@@ -37,6 +38,8 @@ export function EmergencyContactManagement() {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<EmergencyContact | null>(null);
 
@@ -145,6 +148,8 @@ export function EmergencyContactManagement() {
 
     return matchesSearch && matchesCategory;
   });
+  const totalPages = Math.max(1, Math.ceil(filteredContacts.length / itemsPerPage));
+  const paginatedContacts = filteredContacts.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
 
   return (
     <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '2rem' }}>
@@ -179,7 +184,7 @@ export function EmergencyContactManagement() {
 
         <select 
           value={categoryFilter} 
-          onChange={(e) => setCategoryFilter(e.target.value)}
+          onChange={(e) => { setCategoryFilter(e.target.value); setCurrentPage(1); }}
           className="form-control"
           style={{ minWidth: '220px', fontSize: '0.875rem' }}
         >
@@ -206,7 +211,7 @@ export function EmergencyContactManagement() {
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
-          {filteredContacts.map(contact => (
+          {paginatedContacts.map(contact => (
             <div 
               key={contact.id} 
               className="card animate-fade-in" 
@@ -280,6 +285,16 @@ export function EmergencyContactManagement() {
             </div>
           ))}
         </div>
+      )}
+
+      {filteredContacts.length > 0 && (
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+          totalItems={filteredContacts.length}
+          itemsPerPage={itemsPerPage}
+        />
       )}
 
       {/* Editor Modal */}
