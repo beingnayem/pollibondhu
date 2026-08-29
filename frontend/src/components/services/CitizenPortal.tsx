@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { Drawer } from '../admin/Drawer';
@@ -30,6 +30,8 @@ import {
   Sprout,
   BookOpen,
   Search,
+  Menu,
+  ChevronDown,
   XCircle,
   ChevronRight,
   CloudSun,
@@ -294,10 +296,17 @@ const PRIORITY_COLOR_MAP: Record<string, 'info' | 'warning' | 'danger'> = {
 export function CitizenPortal() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
 
   // Active view tab state
   const [activeTab, setActiveTab] = useState<'dashboard' | 'applications' | 'complaints' | 'shomaj' | 'agriculture' | 'appointments' | 'ngos' | 'emergencies' | 'events' | 'surveys' | 'projects'>('dashboard');
+  const [isSectionMenuOpen, setIsSectionMenuOpen] = useState(false);
+  const [isOfficerPickerOpen, setIsOfficerPickerOpen] = useState(false);
+  const selectPortalSection = (tab: typeof activeTab) => {
+    setActiveTab(tab);
+    setIsSectionMenuOpen(false);
+  };
 
   // Appointment booking state
   const [apptOfficerId, setApptOfficerId] = useState('');
@@ -368,6 +377,24 @@ export function CitizenPortal() {
     queryKey: ['citizen-complaints'],
     queryFn: () => apiClient.get<Complaint[]>('/complaints/my-complaints'),
   });
+
+  useEffect(() => {
+    const parameters = new URLSearchParams(location.search);
+    const requestedTab = parameters.get('tab');
+    const validTabs = ['dashboard', 'applications', 'complaints', 'shomaj', 'agriculture', 'appointments', 'ngos', 'emergencies', 'events', 'surveys', 'projects'];
+    if (requestedTab && validTabs.includes(requestedTab)) {
+      setActiveTab(requestedTab as typeof activeTab);
+    }
+
+    const complaintId = parameters.get('complaint_id');
+    if (complaintId) {
+      const complaint = complaints.find((item) => item.id === complaintId);
+      if (complaint) {
+        setActiveTab('complaints');
+        setSelectedComplaint(complaint);
+      }
+    }
+  }, [location.search, complaints]);
 
   // Fetch complaints timeline details
   const { data: timeline = [], isLoading: timelineLoading } = useQuery<ComplaintTimeline[]>({
@@ -630,13 +657,25 @@ export function CitizenPortal() {
   };
 
   return (
-    <div className="container" style={{ paddingBlock: '2.5rem' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: '2rem', alignItems: 'flex-start' }}>
+    <div className="container citizen-portal" style={{ paddingBlock: '2.5rem' }}>
+      <div className="citizen-portal-layout" style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: '2rem', alignItems: 'flex-start' }}>
         
         {/* Left Nav Tabs */}
-        <aside style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+        <button
+          type="button"
+          className="btn btn-secondary citizen-section-toggle"
+          onClick={() => setIsSectionMenuOpen((open) => !open)}
+          aria-expanded={isSectionMenuOpen}
+          aria-controls="citizen-portal-sections"
+          aria-label="Open citizen portal sections"
+        >
+          <Menu size={21} />
+          <span>Portal sections</span>
+        </button>
+        {isSectionMenuOpen && <button type="button" className="citizen-section-backdrop" aria-label="Close portal sections" onClick={() => setIsSectionMenuOpen(false)} />}
+        <aside id="citizen-portal-sections" className={`citizen-portal-sidebar${isSectionMenuOpen ? ' is-open' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <button 
-            onClick={() => setActiveTab('dashboard')} 
+            onClick={() => selectPortalSection('dashboard')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -650,7 +689,7 @@ export function CitizenPortal() {
             Dashboard Hub
           </button>
           <button 
-            onClick={() => setActiveTab('applications')} 
+            onClick={() => selectPortalSection('applications')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -664,7 +703,7 @@ export function CitizenPortal() {
             My Applications ({applications.length})
           </button>
           <button 
-            onClick={() => setActiveTab('complaints')} 
+            onClick={() => selectPortalSection('complaints')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -678,7 +717,7 @@ export function CitizenPortal() {
             My Grievances ({complaints.length})
           </button>
           <button 
-            onClick={() => setActiveTab('shomaj')} 
+            onClick={() => selectPortalSection('shomaj')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -692,7 +731,7 @@ export function CitizenPortal() {
             My Shomaj Posts ({shomajPosts.length})
           </button>
           <button 
-            onClick={() => setActiveTab('agriculture')} 
+            onClick={() => selectPortalSection('agriculture')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -706,7 +745,7 @@ export function CitizenPortal() {
             Agriculture & Crops
           </button>
           <button 
-            onClick={() => setActiveTab('appointments')} 
+            onClick={() => selectPortalSection('appointments')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -727,7 +766,7 @@ export function CitizenPortal() {
             </span>
           </button>
           <button 
-            onClick={() => setActiveTab('ngos')} 
+            onClick={() => selectPortalSection('ngos')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -744,7 +783,7 @@ export function CitizenPortal() {
             </span>
           </button>
           <button 
-            onClick={() => setActiveTab('emergencies')} 
+            onClick={() => selectPortalSection('emergencies')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -761,7 +800,7 @@ export function CitizenPortal() {
             </span>
           </button>
           <button 
-            onClick={() => setActiveTab('events')} 
+            onClick={() => selectPortalSection('events')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -778,7 +817,7 @@ export function CitizenPortal() {
             </span>
           </button>
           <button 
-            onClick={() => setActiveTab('surveys')} 
+            onClick={() => selectPortalSection('surveys')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -795,7 +834,7 @@ export function CitizenPortal() {
             </span>
           </button>
           <button 
-            onClick={() => setActiveTab('projects')} 
+            onClick={() => selectPortalSection('projects')}
             className="btn" 
             style={{ 
               justifyContent: 'flex-start', 
@@ -1300,19 +1339,46 @@ export function CitizenPortal() {
                   {/* Officer selector */}
                   <div className="form-group">
                     <label className="form-label" style={{ fontWeight: 600 }}>Select Officer *</label>
-                    <select
-                      value={apptOfficerId}
-                      onChange={e => { setApptOfficerId(e.target.value); setApptDate(''); setApptSlot(''); }}
-                      className="form-control"
-                      required
-                    >
-                      <option value="">— Choose an Agriculture Officer —</option>
-                      {officers.map(o => (
-                        <option key={o.id} value={o.id}>
-                          {o.full_name_en} ({o.full_name_bn}) {!o.has_availability ? '— No schedule' : ''}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="officer-picker">
+                      <button
+                        type="button"
+                        className="form-control officer-picker-trigger"
+                        onClick={() => setIsOfficerPickerOpen((open) => !open)}
+                        aria-expanded={isOfficerPickerOpen}
+                        aria-haspopup="listbox"
+                      >
+                        <span>{officers.find((officer) => officer.id === apptOfficerId)?.full_name_en || 'Choose an Agriculture Officer'}</span>
+                        <ChevronDown size={18} aria-hidden="true" />
+                      </button>
+                      {isOfficerPickerOpen && (
+                        <>
+                          <button type="button" className="officer-picker-backdrop" aria-label="Close officer picker" onClick={() => setIsOfficerPickerOpen(false)} />
+                          <div className="officer-picker-menu" role="listbox" aria-label="Agriculture officers">
+                            <div className="officer-picker-heading">Select an Agriculture Officer</div>
+                            {officers.length === 0 ? (
+                              <p className="officer-picker-empty">No Agriculture Officers are available right now.</p>
+                            ) : officers.map((officer) => (
+                              <button
+                                key={officer.id}
+                                type="button"
+                                role="option"
+                                aria-selected={apptOfficerId === officer.id}
+                                className={`officer-picker-option${apptOfficerId === officer.id ? ' is-selected' : ''}`}
+                                onClick={() => {
+                                  setApptOfficerId(officer.id);
+                                  setApptDate('');
+                                  setApptSlot('');
+                                  setIsOfficerPickerOpen(false);
+                                }}
+                              >
+                                <span>{officer.full_name_en}</span>
+                                <small>{officer.full_name_bn}{!officer.has_availability ? ' · No schedule' : ''}</small>
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
                   </div>
 
                   {/* Date picker */}

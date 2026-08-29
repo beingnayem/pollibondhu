@@ -9,10 +9,12 @@ import {
   Megaphone, 
   MessageSquare, 
   FileText, 
-  Info,
   Search,
   Menu,
-  X
+  X,
+  UserRound,
+  ChevronDown,
+  Languages
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
@@ -45,8 +47,10 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
   });
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const notificationsRef = useRef<HTMLDivElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
   // Close notifications dropdown on click outside
@@ -55,12 +59,15 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
       if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
         setIsNotificationsOpen(false);
       }
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const { data: dbNotifications = [], refetch: refetchNotifications } = useQuery<any[]>({
+  const { data: dbNotifications = [] } = useQuery<any[]>({
     queryKey: ['citizen-layout-notifications'],
     queryFn: () => apiClient.get('/notifications'),
     refetchInterval: 15000,
@@ -68,9 +75,17 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
   });
 
   const readAllMutation = useMutation({
-    mutationFn: () => apiClient.post('/notifications/read-all', {}),
+    mutationFn: () => apiClient.post<{ status: string; marked_read_count: number }>('/notifications/read-all', {}),
     onSuccess: () => {
+      const markCachedNotificationsAsRead = (current: any[] | undefined) =>
+        (current || []).map((notification) => ({ ...notification, is_read: true }));
+      queryClient.setQueryData(['citizen-layout-notifications'], markCachedNotificationsAsRead);
+      queryClient.setQueryData(['notifications'], markCachedNotificationsAsRead);
       queryClient.invalidateQueries({ queryKey: ['citizen-layout-notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+    onError: () => {
+      alert('Unable to mark notifications as read. Please try again.');
     }
   });
 
@@ -151,13 +166,44 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                 {user && user.role !== 'Citizen' && (
                   <Link to="/admin/dashboard" className="citizen-nav-link" style={{ fontWeight: 600, color: 'var(--primary)', textDecoration: 'none' }}>{t('nav.adminPanel')}</Link>
                 )}
-                <span className="citizen-greeting" title={user?.profile?.full_name_en || user?.phone} style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-                  {t('common.welcome', { name: user?.profile?.full_name_en || user?.phone || '' })}
-                </span>
-                <Link to="/profile" className="citizen-nav-link" style={{ fontWeight: 600, color: 'var(--primary)' }}>My Profile</Link>
-                <button onClick={logout} className="btn btn-secondary citizen-signout" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem', minWidth: 'auto' }}>
-                  {t('common.signOut')}
-                </button>
+                <div ref={accountMenuRef} className="citizen-account-menu">
+                  <button
+                    type="button"
+                    className="btn btn-ghost citizen-account-trigger"
+                    onClick={() => setIsAccountMenuOpen((open) => !open)}
+                    aria-expanded={isAccountMenuOpen}
+                    aria-haspopup="menu"
+                    aria-label="Open account menu"
+                  >
+                    <span className="citizen-account-avatar" aria-hidden="true">
+                      {user?.profile?.full_name_en?.charAt(0) || <UserRound size={17} />}
+                    </span>
+                    <span className="citizen-account-trigger-label">Account</span>
+                    <ChevronDown size={15} aria-hidden="true" />
+                  </button>
+                  {isAccountMenuOpen && (
+                    <div className="citizen-account-panel" role="menu">
+                      <div className="citizen-account-summary">
+                        <strong>{t('common.welcome', { name: user?.profile?.full_name_en || user?.phone || '' })}</strong>
+                        <span>{user?.phone}</span>
+                      </div>
+                      <Link to="/profile" role="menuitem" className="citizen-account-item" onClick={() => setIsAccountMenuOpen(false)}>
+                        <UserRound size={16} /> My Profile
+                      </Link>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="citizen-account-item"
+                        onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+                      >
+                        <Languages size={16} /> {language === 'en' ? 'বাংলা' : 'English'}
+                      </button>
+                      <button type="button" role="menuitem" className="citizen-account-item citizen-account-signout" onClick={logout}>
+                        {t('common.signOut')}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               <Link to="/login" className="btn btn-primary" style={{ padding: '0.375rem 0.75rem', fontSize: '0.875rem', textDecoration: 'none' }}>
@@ -235,9 +281,10 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                       {unreadCount > 0 && (
                         <button 
                           onClick={markAllNotificationsAsRead}
+                          disabled={readAllMutation.isPending}
                           style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}
                         >
-                          Mark all read
+                          {readAllMutation.isPending ? 'Marking…' : 'Mark all read'}
                         </button>
                       )}
                     </div>
@@ -289,15 +336,17 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
               </div>
             )}
 
-            <button
-              type="button"
-              className="btn btn-ghost language-switcher"
-              onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-              aria-label={t('nav.language')}
-              title={t('nav.language')}
-            >
-              {language === 'en' ? 'বাংলা' : 'EN'}
-            </button>
+            {!isAuthenticated && (
+              <button
+                type="button"
+                className="btn btn-ghost language-switcher"
+                onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
+                aria-label={t('nav.language')}
+                title={t('nav.language')}
+              >
+                {language === 'en' ? 'বাংলা' : 'EN'}
+              </button>
+            )}
             
             <button 
               onClick={toggleTheme} 

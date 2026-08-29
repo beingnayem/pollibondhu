@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { CitizenLayout } from './components/layout/CitizenLayout';
 import { AdminLayout } from './components/layout/AdminLayout';
@@ -20,7 +20,10 @@ import {
   Megaphone,
   HeartHandshake,
   Landmark,
-  ArrowRight
+  ArrowRight,
+  Code2,
+  BriefcaseBusiness,
+  ExternalLink
 } from 'lucide-react';
 import { apiClient } from './api/client';
 import { AuthProvider, useAuth } from './components/auth/AuthContext';
@@ -102,6 +105,10 @@ export default function App() {
                   <CitizenLayout><CitizenPortal /></CitizenLayout>
                 </ProtectedRoute>
               }
+            />
+            <Route
+              path="/complaints/:complaintId"
+              element={<ProtectedRoute><LegacyComplaintRedirect /></ProtectedRoute>}
             />
             <Route path="/profile" element={<ProtectedRoute><CitizenLayout><CitizenProfile /></CitizenLayout></ProtectedRoute>} />
             <Route
@@ -261,12 +268,23 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Router>
         </LanguageProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
+}
+
+function LegacyComplaintRedirect() {
+  const { complaintId } = useParams<{ complaintId: string }>();
+  const { user } = useAuth();
+  const destination = user?.role && user.role !== 'Citizen'
+    ? `/admin/complaints?complaint_id=${complaintId || ''}`
+    : `/my-portal?tab=complaints&complaint_id=${complaintId || ''}`;
+
+  return <Navigate to={destination} replace />;
 }
 
 // Landing Dashboard Page
@@ -294,6 +312,7 @@ function LandingPage() {
         <h2 style={{ fontSize: '3rem', fontWeight: 800, marginBottom: '1rem', letterSpacing: '-0.03em' }}>
           আপনার ইউনিয়নের ডিজিটাল সেবা
         </h2>
+        <p className="union-slogan union-slogan--center">“Dimag ki batti jalegi, Furfuri Nagar ab digitally chalegi!”</p>
         <p style={{ fontSize: '1.25rem', maxWidth: '700px', margin: '0 auto 2rem', color: 'var(--text-secondary)' }}>
           Access citizen services, verified certificates, agricultural assistance, community shomaj networks, and payment verifications easily in English & Bangla.
         </p>
@@ -424,6 +443,7 @@ function AboutPage() {
         <div className="about-hero-copy">
           <span className="about-eyebrow">ABOUT FURFURI NAGAR</span>
           <h2>Digital services with a local heartbeat.</h2>
+          <p className="union-slogan">“Dimag ki batti jalegi, Furfuri Nagar ab digitally chalegi!”</p>
           <p>Furfuri Nagar Union Parishad management system brings everyday civic work into one dependable, bilingual place for citizens, staff, and elected leadership.</p>
           <Link to="/services" className="btn btn-primary">Explore services <ArrowRight size={16} /></Link>
         </div>
@@ -463,6 +483,25 @@ function AboutPage() {
           <article className="card" style={{ padding: '1.25rem' }}>
             <span className="about-eyebrow">MANAGEMENT SYSTEM</span>
             <p style={{ margin: '0.35rem 0 0' }}>The Furfuri Nagar Union Parishad management system connects citizen profiles, service applications, certificates, staff roles, complaints, payments, announcements, and verification in one secure workspace. It is designed to reduce paperwork, improve record keeping, and create a cleaner service experience for the union community.</p>
+          </article>
+          <article className="developer-showcase">
+            <div className="developer-photo-frame">
+              <img src="/dev.jpeg" alt="Developer of the Furfuri Nagar digital platform" />
+            </div>
+            <div className="developer-showcase-copy">
+              <span className="about-eyebrow">BUILT FOR FURFURI NAGAR</span>
+              <h4>Crafted for a more connected union.</h4>
+              <p>Designed and developed as a modern digital service platform that helps citizens, officers, and community leaders work together with greater clarity, speed, and trust.</p>
+              <span className="developer-role">Furfuri Nagar Digital Platform Developer</span>
+              <div className="developer-contact-links" aria-label="Contact the developer">
+                <a href="https://github.com/beingnayem" target="_blank" rel="noreferrer" aria-label="Developer GitHub profile">
+                  <Code2 size={17} /> GitHub <ExternalLink size={13} aria-hidden="true" />
+                </a>
+                <a href="https://www.linkedin.com/in/beingnayem/" target="_blank" rel="noreferrer" aria-label="Developer LinkedIn profile">
+                  <BriefcaseBusiness size={17} /> LinkedIn <ExternalLink size={13} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
           </article>
         </div>
       </section>

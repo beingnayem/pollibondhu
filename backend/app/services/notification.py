@@ -53,7 +53,7 @@ class NotificationService:
         """
         rows_updated = db.query(UserNotification).filter(
             UserNotification.user_id == user_id,
-            UserNotification.is_read == False
+            UserNotification.is_read.is_(False)
         ).update({UserNotification.is_read: True}, synchronize_session=False)
         db.commit()
         return rows_updated

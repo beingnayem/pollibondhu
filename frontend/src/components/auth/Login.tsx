@@ -111,6 +111,7 @@ export function Login() {
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
             {t('auth.loginDescription')}
           </p>
+          <p className="union-slogan union-slogan--auth">“Dimag ki batti jalegi, Furfuri Nagar ab digitally chalegi!”</p>
         </div>
 
         {/* Error Alert */}

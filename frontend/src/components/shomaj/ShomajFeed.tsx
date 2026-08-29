@@ -456,7 +456,7 @@ export function ShomajFeed() {
 
         {/* Create Post Modal / Drawer Overlay */}
         {isCreateOpen && (
-          <div style={{
+          <div className="viewport-modal-overlay" style={{
             position: 'fixed',
             top: 0,
             left: 0,
@@ -470,7 +470,7 @@ export function ShomajFeed() {
             zIndex: 100,
             padding: '1rem',
           }}>
-            <div style={{
+            <div className="viewport-modal-panel" style={{
               backgroundColor: 'var(--surface)',
               border: '1px solid var(--surface-border)',
               borderRadius: 'var(--radius-lg)',

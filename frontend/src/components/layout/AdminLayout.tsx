@@ -70,9 +70,17 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   });
 
   const readAllMutation = useMutation({
-    mutationFn: () => apiClient.post('/notifications/read-all', {}),
+    mutationFn: () => apiClient.post<{ status: string; marked_read_count: number }>('/notifications/read-all', {}),
     onSuccess: () => {
+      const markCachedNotificationsAsRead = (current: any[] | undefined) =>
+        (current || []).map((notification) => ({ ...notification, is_read: true }));
+      queryClient.setQueryData(['notifications'], markCachedNotificationsAsRead);
+      queryClient.setQueryData(['citizen-layout-notifications'], markCachedNotificationsAsRead);
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
+      queryClient.invalidateQueries({ queryKey: ['citizen-layout-notifications'] });
+    },
+    onError: () => {
+      alert('Unable to mark notifications as read. Please try again.');
     }
   });
 
@@ -503,9 +511,10 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                     {unreadCount > 0 && (
                       <button 
                         onClick={markAllNotificationsAsRead}
+                        disabled={readAllMutation.isPending}
                         style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', padding: 0 }}
                       >
-                        Mark all read
+                        {readAllMutation.isPending ? 'Marking…' : 'Mark all read'}
                       </button>
                     )}
                   </div>

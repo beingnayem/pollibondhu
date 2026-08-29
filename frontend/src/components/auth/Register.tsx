@@ -142,6 +142,7 @@ export function Register() {
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>
             Create an account to access official Parishad digital certificates and services.
           </p>
+          <p className="union-slogan union-slogan--auth">“Dimag ki batti jalegi, Furfuri Nagar ab digitally chalegi!”</p>
         </div>
 
         {/* Error Alert */}

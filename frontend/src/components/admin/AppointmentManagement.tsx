@@ -103,8 +103,8 @@ function NotesModal({ appointment, onClose }: { appointment: Appointment; onClos
   });
 
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div className="glass" style={{ width: '100%', maxWidth: 540, padding: '2rem', borderRadius: 'var(--radius-xl)', border: '1px solid var(--surface-border)', boxShadow: 'var(--shadow-xl)' }}>
+    <div className="viewport-modal-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 200, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="glass viewport-modal-panel" style={{ width: '100%', maxWidth: 540, padding: '2rem', borderRadius: 'var(--radius-xl)', border: '1px solid var(--surface-border)', boxShadow: 'var(--shadow-xl)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
           <h4 style={{ margin: 0, fontWeight: 700 }}>Consultation Notes</h4>
           <button onClick={onClose} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-secondary)' }}><X size={20} /></button>

@@ -331,7 +331,7 @@ export function AgricultureManagement() {
 
       {/* Slide-over Drawer / Modal Form */}
       {isFormOpen && (
-        <div style={{
+        <div className="viewport-drawer-overlay" style={{
           position: 'fixed',
           top: 0,
           left: 0,
@@ -343,7 +343,7 @@ export function AgricultureManagement() {
           justifyContent: 'flex-end',
           animation: 'fadeIn 0.2s ease'
         }}>
-          <div style={{
+          <div className="viewport-drawer-panel" style={{
             width: '100%',
             maxWidth: '640px',
             backgroundColor: 'var(--surface)',

@@ -143,7 +143,7 @@ def update_complaint_status(
             user_id=complaint.citizen_id,
             message_en=f"Your complaint status has been updated to '{payload.status}'.",
             message_bn=f"আপনার অভিযোগের স্থিতি পরিবর্তন করে '{status_bn}' করা হয়েছে।",
-            redirect_url=f"/complaints/{complaint.id}"
+            redirect_url=f"/my-portal?tab=complaints&complaint_id={complaint.id}"
         )
 
     record_audit(db, current_user, "COMPLAINT_STATUS_CHANGED", "Complaint", complaint.id, {"old_status": previous_status, "new_status": payload.status, "notes": payload.notes})
@@ -301,7 +301,7 @@ def assign_complaint_officer(
             user_id=officer.id,
             message_en=f"You have been assigned to complaint '{complaint.title}'.",
             message_bn=f"আপনাকে '{complaint.title}' অভিযোগটিতে নিয়োজিত করা হয়েছে।",
-            redirect_url=f"/complaints/{complaint.id}"
+            redirect_url=f"/admin/complaints?complaint_id={complaint.id}"
         )
 
     # Send Notification to Citizen
@@ -311,7 +311,7 @@ def assign_complaint_officer(
             user_id=complaint.citizen_id,
             message_en=f"Officer {officer_name} has been assigned to your complaint.",
             message_bn=f"আপনার অভিযোগটির জন্য কর্মকর্তা {officer_name_bn} নিয়োজিত হয়েছেন।",
-            redirect_url=f"/complaints/{complaint.id}"
+            redirect_url=f"/my-portal?tab=complaints&complaint_id={complaint.id}"
         )
 
     db.commit()

@@ -216,6 +216,7 @@ export function PostCard({
           {/* Dropdown Menu */}
           {menuOpen && (
             <div
+              className="post-action-menu"
               style={{
                 position: 'absolute',
                 top: '100%',
