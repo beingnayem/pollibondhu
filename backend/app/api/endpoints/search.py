@@ -53,7 +53,7 @@ def _search_services(db: Session, q: str) -> List[SearchResult]:
             title_bn=r.title_bn,
             excerpt_en=f"Government service — Processing time: {r.processing_time or 'N/A'} — Fee: BDT {r.fee_amount}",
             excerpt_bn=f"সরকারি সেবা — প্রক্রিয়ার সময়: {r.processing_time or 'N/A'} — ফি: {r.fee_amount} টাকা",
-            url_path="/portal?tab=applications",
+            url_path="/services",
             metadata={"fee": str(r.fee_amount), "processing_time": r.processing_time},
         )
         for r in rows
@@ -108,7 +108,7 @@ def _search_announcements(db: Session, q: str) -> List[SearchResult]:
             title_bn=r.title_bn,
             excerpt_en=r.content_en[:200],
             excerpt_bn=r.content_bn[:200],
-            url_path="/announcements",
+            url_path="/",
             metadata={},
         )
         for r in rows
@@ -137,7 +137,7 @@ def _search_ngos(db: Session, q: str) -> List[SearchResult]:
             title_bn=r.name_bn,
             excerpt_en=f"{r.category} — {r.description_en[:160]}",
             excerpt_bn=f"{r.category} — {r.description_bn[:160]}",
-            url_path="/portal?tab=ngos",
+            url_path="/my-portal?tab=ngos",
             metadata={"category": r.category, "phone": r.phone},
         )
         for r in rows
@@ -166,7 +166,7 @@ def _search_agriculture(db: Session, q: str) -> List[SearchResult]:
             title_bn=r.name_bn,
             excerpt_en=f"Season: {r.season_en} — {(r.description_en or '')[:160]}",
             excerpt_bn=f"মৌসুম: {r.season_bn} — {(r.description_bn or '')[:160]}",
-            url_path="/portal?tab=agriculture",
+            url_path="/my-portal?tab=agriculture",
             metadata={"season_en": r.season_en, "season_bn": r.season_bn},
         )
         for r in rows
@@ -195,7 +195,7 @@ def _search_events(db: Session, q: str) -> List[SearchResult]:
             title_bn=r.title_bn,
             excerpt_en=f"📅 {r.event_date.strftime('%d %b %Y')} — 📍 {r.location_en}",
             excerpt_bn=f"📅 {r.event_date.strftime('%d %b %Y')} — 📍 {r.location_bn}",
-            url_path="/portal?tab=events",
+            url_path="/my-portal?tab=events",
             metadata={"event_date": r.event_date.isoformat(), "location_en": r.location_en},
         )
         for r in rows

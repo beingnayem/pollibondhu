@@ -97,6 +97,10 @@ export default function App() {
               element={<Navigate to="/my-portal" replace />}
             />
             <Route
+              path="/portal"
+              element={<LegacyPortalRedirect />}
+            />
+            <Route
               path="/certificates"
               element={<Navigate to="/my-portal" replace />}
             />
@@ -307,6 +311,11 @@ function LegacyComplaintRedirect() {
     : `/my-portal?tab=complaints&complaint_id=${complaintId || ''}`;
 
   return <Navigate to={destination} replace />;
+}
+
+function LegacyPortalRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/my-portal${location.search}`} replace />;
 }
 
 // Landing Dashboard Page

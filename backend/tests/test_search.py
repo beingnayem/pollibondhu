@@ -80,3 +80,4 @@ def test_search_result_fields():
         assert "title_bn" in result
         assert "excerpt_en" in result
         assert "url_path" in result
+        assert not result["url_path"].startswith("/portal")

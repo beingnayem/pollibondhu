@@ -70,6 +70,17 @@ const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
+/** Keep global-search navigation compatible with legacy API results. */
+function resolveSearchRoute(urlPath: string): string {
+  if (urlPath === '/portal' || urlPath.startsWith('/portal?')) {
+    return urlPath.replace(/^\/portal/, '/my-portal');
+  }
+  if (urlPath === '/announcements') {
+    return '/';
+  }
+  return urlPath;
+}
+
 async function fetchSearch(q: string, categories: CategoryKey[]): Promise<SearchResponse> {
   const params = new URLSearchParams({ q, limit: '24' });
   if (categories.length > 0 && categories.length < CATEGORIES.length) {
@@ -208,7 +219,7 @@ export function GlobalSearch() {
 
   const handleResultClick = (result: SearchResult) => {
     close();
-    const [path, search] = result.url_path.split('?');
+    const [path, search] = resolveSearchRoute(result.url_path).split('?');
     if (search) {
       navigate(`${path}?${search}`);
     } else {
