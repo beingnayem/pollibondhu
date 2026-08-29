@@ -58,6 +58,41 @@ interface Application {
   history: HistoryEntry[];
 }
 
+function normaliseApplication(application: Application): Application {
+  const raw = (application.schema_snapshot ?? {}) as Partial<Application['schema_snapshot']> & {
+    fields?: unknown;
+    document_requirements?: unknown;
+    workflow_steps?: unknown;
+  };
+
+  return {
+    ...application,
+    submitted_values: application.submitted_values ?? {},
+    history: Array.isArray(application.history) ? application.history : [],
+    schema_snapshot: {
+      title_en: raw.title_en || 'Union Service Application',
+      title_bn: raw.title_bn || 'ইউনিয়ন সেবা আবেদন',
+      fee_amount: Number(raw.fee_amount || 0),
+      processing_time: raw.processing_time ?? null,
+      fields: Array.isArray(raw.fields)
+        ? raw.fields.filter((field): field is Application['schema_snapshot']['fields'][number] =>
+            typeof field === 'object' && field !== null && 'name' in field && 'label_en' in field,
+          )
+        : [],
+      document_requirements: Array.isArray(raw.document_requirements)
+        ? raw.document_requirements.filter((document): document is Application['schema_snapshot']['document_requirements'][number] =>
+            typeof document === 'object' && document !== null && 'name_en' in document,
+          )
+        : [],
+      workflow_steps: Array.isArray(raw.workflow_steps)
+        ? raw.workflow_steps.filter((step): step is Application['schema_snapshot']['workflow_steps'][number] =>
+            typeof step === 'object' && step !== null && 'step_number' in step,
+          )
+        : [],
+    },
+  };
+}
+
 // ─── Transition Maps (must mirror backend ALLOWED_TRANSITIONS) ────────────────
 
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
@@ -109,7 +144,7 @@ export function ApplicationManagement() {
   // Fetch applications
   const { data: applications, isLoading, error } = useQuery<Application[]>({
     queryKey: ['admin-applications'],
-    queryFn: () => apiClient.get<Application[]>('/applications'),
+    queryFn: async () => (await apiClient.get<Application[]>('/applications')).map(normaliseApplication),
     refetchInterval: 20000,
   });
 
@@ -119,7 +154,7 @@ export function ApplicationManagement() {
     onSuccess: (updated) => {
       queryClient.invalidateQueries({ queryKey: ['admin-applications'] });
       // Update local selected state to reflect transition
-      setSelectedApp(updated as Application);
+      setSelectedApp(normaliseApplication(updated as Application));
       setTargetStatus('');
       setTransitionComment('');
       setShowTransitionForm(false);

@@ -16,6 +16,39 @@ from app.services.audit import record_audit
 router = APIRouter()
 
 
+def _normalise_certificate_template(template: dict | None) -> dict | None:
+    """Keep legacy/incomplete templates from breaking the public directory."""
+    if not template:
+        return None
+    return {
+        "title_en": template.get("title_en") or template.get("title") or "Official Service Certificate",
+        "title_bn": template.get("title_bn") or "প্রাতিষ্ঠানিক সনদ",
+        "template_text_en": template.get("template_text_en") or "This certifies that {applicant_name_en} has received the approved service.",
+        "template_text_bn": template.get("template_text_bn") or "এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, {applicant_name_bn}-এর আবেদন অনুমোদিত হয়েছে।",
+        "footer_text_en": template.get("footer_text_en"),
+        "footer_text_bn": template.get("footer_text_bn"),
+        "chairman_name": template.get("chairman_name"),
+        "co_chairman_name": template.get("co_chairman_name"),
+    }
+
+
+def _service_response(service: ServiceForm) -> ServiceFormResponse:
+    return ServiceFormResponse.model_validate({
+        "id": service.id,
+        "title_en": service.title_en,
+        "title_bn": service.title_bn,
+        "fee_amount": service.fee_amount,
+        "processing_time": service.processing_time,
+        "schema_definition": service.schema_definition,
+        "is_active": service.is_active,
+        "created_at": service.created_at,
+        "fields": service.fields,
+        "document_requirements": service.document_requirements,
+        "workflow_steps": service.workflow_steps,
+        "certificate_template": _normalise_certificate_template(service.certificate_template),
+    })
+
+
 @router.post("", response_model=ServiceFormResponse, status_code=status.HTTP_201_CREATED)
 def create_service_schema(
     payload: ServiceFormCreate,
@@ -86,7 +119,7 @@ def create_service_schema(
     record_audit(db, current_user, "SERVICE_CREATED", "ServiceForm", service_form.id, {"title_en": service_form.title_en, "is_active": service_form.is_active})
     db.commit()
     db.refresh(service_form)
-    return service_form
+    return _service_response(service_form)
 
 
 @router.get("", response_model=list[ServiceFormResponse])
@@ -101,7 +134,7 @@ def get_active_services(
         ServiceForm.is_active == True
     ).order_by(ServiceForm.created_at.desc()).all()
 
-    return services
+    return [_service_response(service) for service in services]
 
 
 @router.get("/all", response_model=list[ServiceFormResponse])
@@ -116,7 +149,7 @@ def get_all_services_admin(
     if current_user.role not in [Role.SUPER_ADMIN, Role.UNION_ADMIN]:
         raise PermissionDeniedError(message="Administrative permissions required.")
 
-    return db.query(ServiceForm).order_by(ServiceForm.created_at.desc()).all()
+    return [_service_response(service) for service in db.query(ServiceForm).order_by(ServiceForm.created_at.desc()).all()]
 
 
 @router.get("/{service_id}", response_model=ServiceFormResponse)
@@ -135,7 +168,7 @@ def get_service(
     service = db.query(ServiceForm).filter(ServiceForm.id == service_id).first()
     if not service:
         raise ObjectNotFoundError(message="Service not found.")
-    return service
+    return _service_response(service)
 
 
 @router.put("/{service_id}", response_model=ServiceFormResponse)
@@ -216,7 +249,7 @@ def update_service(
     record_audit(db, current_user, "SERVICE_UPDATED", "ServiceForm", service.id, {"title_en": service.title_en, "is_active": service.is_active})
     db.commit()
     db.refresh(service)
-    return service
+    return _service_response(service)
 
 
 @router.patch("/{service_id}/toggle-active", response_model=ServiceFormResponse)
@@ -240,4 +273,4 @@ def toggle_service_active(
     record_audit(db, current_user, "SERVICE_STATUS_TOGGLED", "ServiceForm", service.id, {"is_active": service.is_active})
     db.commit()
     db.refresh(service)
-    return service
+    return _service_response(service)

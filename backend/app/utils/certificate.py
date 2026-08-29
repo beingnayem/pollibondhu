@@ -42,10 +42,16 @@ def safe_format(template: str, context: dict[str, str]) -> str:
 
 @lru_cache(maxsize=1)
 def _logo_data_uri() -> str:
-    logo_path = Path(__file__).resolve().parents[3] / "frontend" / "public" / "furfuri_nagar.png"
-    if not logo_path.exists():
-        return ""
-    return "data:image/png;base64," + base64.b64encode(logo_path.read_bytes()).decode("ascii")
+    backend_root = Path(__file__).resolve().parents[2]
+    for logo_path in (
+        # Docker Compose mounts the frontend public directory beside /workspace.
+        backend_root / "frontend" / "public" / "furfuri_nagar.png",
+        # Repository checkout and Render's multi-stage image layout.
+        backend_root.parent / "frontend" / "public" / "furfuri_nagar.png",
+    ):
+        if logo_path.exists():
+            return "data:image/png;base64," + base64.b64encode(logo_path.read_bytes()).decode("ascii")
+    return ""
 
 
 def _qr(token: str) -> str:
@@ -90,6 +96,11 @@ def render_certificate_html(db: Session, application: ServiceApplication, certif
         if logo_uri
         else f'<img class="logo" src="{esc(logo_fallback)}" alt="Furfuri Nagar Union Parishad logo">'
     )
+    watermark_markup = (
+        f'<img class="watermark" src="{logo_uri}" alt="" aria-hidden="true">'
+        if logo_uri
+        else ""
+    )
     details = "".join(
         f'<article class="detail"><span>{esc(field.label_en)}<small>{esc(field.label_bn)}</small></span><b>{esc(context[field.name])}</b></article>'
         for field in service.fields
@@ -117,8 +128,11 @@ def render_certificate_html(db: Session, application: ServiceApplication, certif
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>{esc(certificate.certificate_number)}</title><style>
 @page{{size:A4;margin:10mm}}
 *{{box-sizing:border-box}}
-body{{margin:0;background:#eef1ef;color:#17202b;font-family:Georgia,'Noto Serif Bengali',serif}}
-.certificate{{width:190mm;min-height:277mm;margin:auto;padding:15mm 16mm;background:#fff;border:1px solid #bd963d;outline:2px solid #174940;outline-offset:-9px}}
+body{{margin:0;background:#e8eee9;color:#17202b;font-family:Georgia,'Noto Serif Bengali',serif}}
+.certificate{{position:relative;isolation:isolate;overflow:hidden;width:190mm;min-height:277mm;margin:auto;padding:15mm 16mm;background-color:#fffdf7;background-image:linear-gradient(135deg,rgba(189,150,61,.07) 1px,transparent 1px),linear-gradient(45deg,rgba(23,73,64,.035) 1px,transparent 1px),radial-gradient(circle at 50% 0%,rgba(230,205,141,.24),transparent 38%);background-size:13px 13px,17px 17px,100% 100%;border:1px solid #bd963d;outline:2px solid #174940;outline-offset:-9px;box-shadow:0 18px 45px rgba(23,73,64,.15)}}
+.certificate>*:not(.watermark){{position:relative;z-index:1}}
+.certificate:after{{content:"";position:absolute;inset:13px;border:1px solid rgba(189,150,61,.55);pointer-events:none;z-index:0}}
+.watermark{{position:absolute;z-index:0;top:50%;left:50%;width:300px;height:300px;object-fit:contain;opacity:.055;filter:grayscale(1) sepia(.35);transform:translate(-50%,-45%) rotate(-12deg);pointer-events:none}}
 header,.title,.footer{{text-align:center}}
 .brand{{display:flex;flex-direction:column;align-items:center;gap:8px}}
 .logo{{width:68px;height:68px;object-fit:contain;border-radius:18px;border:1px solid rgba(23,73,64,.2);background:#fff;box-shadow:0 10px 30px rgba(23,73,64,.08)}}
@@ -141,7 +155,7 @@ h2{{margin:10px 0 2px;color:#8a621b;font-size:23px;text-transform:uppercase}}
 .qr img{{display:block;width:88px;height:88px;margin:auto}}
 .footer{{margin-top:14px;padding-top:10px;border-top:1px solid #d7c18c;color:#68756f;font:10px Arial}}
 @media print{{body{{background:#fff}}}}
-</style></head><body><main class="certificate"><header><div class="brand">{logo_markup}<h1>{esc(context['union_name_en']).upper()}</h1><p class="bangla">{esc(context['union_name_bn'])}</p><p class="bangla">{esc(context['upazila'])}, {esc(context['district'])}</p></div></header><section class="title"><span class="ribbon">OFFICIAL SERVICE CERTIFICATE</span><h2>{esc(template.get('title_en', service.title_en))}</h2><p>{esc(template.get('title_bn', service.title_bn))}</p></section><section class="meta"><div><span>CERTIFICATE NO.</span>{esc(certificate.certificate_number)}</div><div><span>SERVICE / MODULE</span>{esc(service.title_en)}</div><div><span>ISSUED ON</span>{esc(context['issued_date'])}</div></section><section class="body">{body_en}<br><br>{body_bn}</section><h3>Certified service details / সেবার তথ্য</h3><section class="details">{details}</section><section class="signatures"><div class="sign"><span class="signature-name">{chairman}</span><div class="signature-line"></div><span>Chairman, Furfuri Nagar Union Parishad</span></div><div class="sign"><span class="signature-name">{co_chairman}</span><div class="signature-line"></div><span>Co-Chairman, Furfuri Nagar Union Parishad</span></div><div class="qr"><img src="{_qr(certificate.verification_token)}" alt="Certificate QR code">Scan to verify</div></section><footer class="footer">{esc(template.get('footer_text_en') or 'This digitally generated certificate is valid when verified by QR code.')}<br>{esc(template.get('footer_text_bn') or 'কিউআর কোডের মাধ্যমে যাচাইকৃত এই ডিজিটাল সনদটি বৈধ।')}</footer></main></body></html>"""
+</style></head><body><main class="certificate">{watermark_markup}<header><div class="brand">{logo_markup}<h1>{esc(context['union_name_en']).upper()}</h1><p class="bangla">{esc(context['union_name_bn'])}</p><p class="bangla">{esc(context['upazila'])}, {esc(context['district'])}</p></div></header><section class="title"><span class="ribbon">OFFICIAL SERVICE CERTIFICATE</span><h2>{esc(template.get('title_en', service.title_en))}</h2><p>{esc(template.get('title_bn', service.title_bn))}</p></section><section class="meta"><div><span>CERTIFICATE NO.</span>{esc(certificate.certificate_number)}</div><div><span>SERVICE / MODULE</span>{esc(service.title_en)}</div><div><span>ISSUED ON</span>{esc(context['issued_date'])}</div></section><section class="body">{body_en}<br><br>{body_bn}</section><h3>Certified service details / সেবার তথ্য</h3><section class="details">{details}</section><section class="signatures"><div class="sign"><span class="signature-name">{chairman}</span><div class="signature-line"></div><span>Chairman, Furfuri Nagar Union Parishad</span></div><div class="sign"><span class="signature-name">{co_chairman}</span><div class="signature-line"></div><span>Co-Chairman, Furfuri Nagar Union Parishad</span></div><div class="qr"><img src="{_qr(certificate.verification_token)}" alt="Certificate QR code">Scan to verify</div></section><footer class="footer">{esc(template.get('footer_text_en') or 'This digitally generated certificate is valid when verified by QR code.')}<br>{esc(template.get('footer_text_bn') or 'কিউআর কোডের মাধ্যমে যাচাইকৃত এই ডিজিটাল সনদটি বৈধ।')}</footer></main></body></html>"""
 
 
 def generate_certificate_and_qr(db: Session, application: ServiceApplication, issued_by: User) -> Certificate:

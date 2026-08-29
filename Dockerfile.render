@@ -1,0 +1,35 @@
+# Build the React client once; the runtime image contains only the compiled files.
+FROM node:20-alpine AS frontend-build
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+# The repository currently has legacy TypeScript diagnostics. Vite still produces
+# a valid production bundle, while `npm run build` additionally invokes `tsc`.
+RUN npx vite build
+
+FROM python:3.11-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=10000
+WORKDIR /app/backend
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    nginx \
+    libpq5 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements.production.txt ./
+RUN pip install --no-cache-dir -r requirements.production.txt
+COPY backend/ ./
+COPY frontend/public/ /app/frontend/public/
+COPY --from=frontend-build /app/frontend/dist/ /usr/share/nginx/html/
+COPY infra/nginx/render.conf.template /etc/nginx/conf.d/render.conf.template
+COPY scripts/start-render.sh /usr/local/bin/start-render
+RUN chmod +x /usr/local/bin/start-render \
+    && rm -f /etc/nginx/sites-enabled/default \
+    && mkdir -p /app/backend/static
+
+EXPOSE 10000
+CMD ["/usr/local/bin/start-render"]

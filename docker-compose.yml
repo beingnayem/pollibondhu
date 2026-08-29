@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:15-alpine
@@ -28,12 +26,16 @@ services:
     container_name: pollibondhu_backend
     volumes:
       - ./backend:/workspace
+      - ./frontend/public/furfuri_nagar.png:/workspace/frontend/public/furfuri_nagar.png:ro
     environment:
-      - POSTGRES_SERVER=db
-      - POSTGRES_USER=pollibondhu
-      - POSTGRES_PASSWORD=pollibondhupassword
-      - POSTGRES_DB=pollibondhudb
-      - REDIS_URL=redis://redis:6379/0
+      DATABASE_PROVIDER: local
+      # Overrides backend/.env so local development never uses Supabase.
+      DATABASE_URL: ""
+      POSTGRES_SERVER: db
+      POSTGRES_USER: pollibondhu
+      POSTGRES_PASSWORD: pollibondhupassword
+      POSTGRES_DB: pollibondhudb
+      REDIS_URL: redis://redis:6379/0
     depends_on:
       - db
       - redis

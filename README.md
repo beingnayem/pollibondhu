@@ -41,6 +41,9 @@ Detailed requirements, data structures, and styling guidelines are available in 
 
 ## 3. Local Development Startup
 
+For a Render production deployment, see
+[Render deployment](docs/render_deployment.md).
+
 ### 3.1. Prerequisite Checks
 Ensure you have the following installed on your machine:
 *   Python 3.11+
@@ -51,7 +54,7 @@ Ensure you have the following installed on your machine:
 ### 3.2. Running with Docker Compose (Recommended)
 Launch the complete isolated network (PostgreSQL, Redis, FastAPI, React, and Nginx reverse proxy) in one go:
 ```bash
-docker compose up --build
+docker compose -f docker-compose.yml up --build
 ```
 Once started, the application will be accessible at:
 *   Frontend: `http://localhost/` (routed through Nginx)
@@ -73,3 +76,28 @@ Once started, the application will be accessible at:
     npm install
     npm run dev
     ```
+
+### 3.4. Database environments
+
+Local development defaults to the PostgreSQL container in `docker-compose.yml`.
+For production, the backend reads `DATABASE_URL` from the deployment environment;
+use the Supabase URL with `sslmode=require` and URL-encode reserved password
+characters (for example, `@` becomes `%40`). Do not commit this value to an
+`.env` file. The production Compose configuration is available as:
+
+```bash
+docker compose -f docker-compose.production.yml up --build
+```
+
+Before starting a production backend, run database migrations from the backend
+container or deployment release command:
+
+```bash
+alembic upgrade head
+```
+
+To validate the deployed database configuration without changing data, use:
+
+```bash
+PYTHONPATH=. python scripts/check_database_connection.py
+```

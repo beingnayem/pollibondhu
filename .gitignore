@@ -8,6 +8,11 @@ ENV/
 env/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+coverage/
+htmlcov/
+*.log
 
 # Node dependencies & build output
 node_modules/
@@ -15,6 +20,9 @@ dist/
 build/
 .npm
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
 # Environment secrets
 .env
@@ -34,6 +42,10 @@ npm-debug.log*
 # Docker & local volume files
 .docker-volumes/
 pgdata/
+backend/static/*
+backend/frontend/
+uploads/
+tmp/
 
 
 gogol.png

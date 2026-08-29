@@ -92,6 +92,10 @@ export default function App() {
               element={<Navigate to="/my-portal" replace />}
             />
             <Route
+              path="/certificates"
+              element={<Navigate to="/my-portal" replace />}
+            />
+            <Route
               path="/my-portal"
               element={
                 <ProtectedRoute>

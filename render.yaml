@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: furfuri-nagar-union-parishad
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    preDeployCommand: cd /app/backend && alembic upgrade head
+    maxShutdownDelaySeconds: 30
+    disk:
+      name: furfuri-nagar-uploads
+      mountPath: /app/backend/static
+      sizeGB: 1
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_PROVIDER
+        value: supabase
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: furfuri-nagar-union-parishad
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: BACKEND_CORS_ORIGINS
+        value: '[]'
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: furfuri-nagar-cache
+          property: connectionString
+      - key: OPENWEATHERMAP_API_KEY
+        sync: false
+  - type: keyvalue
+    name: furfuri-nagar-cache
+    plan: starter
+    region: singapore
+    ipAllowList: []
+    maxmemoryPolicy: allkeys-lru
+    persistenceMode: off

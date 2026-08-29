@@ -1,0 +1,33 @@
+
+Docker Setup:
+
+-------------------------------------------------------
+| Local Up:                                           |
+| docker compose -f docker-compose.yml up -d --build  |
+|-----------------------------------------------------|
+| Local Down:                                         |
+| docker compose -f docker-compose.yml down           |
+-------------------------------------------------------
+
+-----------------------------------------------------------------
+| Production Up:                                                |
+| docker compose -f docker-compose.production.yml up -d --build |
+|---------------------------------------------------------------|
+| Production Down:                                              |
+| docker compose -f docker-compose.production.yml down          |
+-----------------------------------------------------------------
+
+Furfuri Gang:
+-----------------------------------------
+| Role                   |    Phone     |
+|------------------------|--------------|
+| SuperAdmin             | 01700000001  |
+| UnionAdmin             | 01700000002  |
+| ServiceOfficer         | 01700000003  |
+| AgricultureOfficer     | 01700000004  |
+| Moderator              | 01700000005  |
+| ContentManager         | 01700000006  |
+| Citizen                | 01700000007  |
+-----------------------------------------
+| FurfuriDemo@2026!                     |
+-----------------------------------------
