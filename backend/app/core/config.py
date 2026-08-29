@@ -9,6 +9,10 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Furfuri Nagar Union Parishad"
     FRONTEND_URL: str = "http://localhost"
+    # Public browser URL used when generating certificate verification QR codes.
+    # Local development uses localhost; set this to the HTTPS public domain in
+    # Render or any other hosting provider.
+    PUBLIC_APP_URL: str = "http://localhost"
 
     # JWT Security
     SECRET_KEY: str = "supersecretkeychangeinproduction"
@@ -52,6 +56,10 @@ class Settings(BaseSettings):
             )
         return f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_SERVER}/{self.POSTGRES_DB}"
 
+    def get_public_app_url(self) -> str:
+        """Return the canonical browser URL used in generated QR codes."""
+        return self.PUBLIC_APP_URL.rstrip("/")
+
     @model_validator(mode="after")
     def validate_production_settings(self):
         if self.ENVIRONMENT.lower() != "production":
@@ -65,6 +73,8 @@ class Settings(BaseSettings):
             raise ValueError("Set explicit BACKEND_CORS_ORIGINS in production; '*' is not allowed.")
         if not self.FRONTEND_URL.startswith("https://"):
             raise ValueError("Set FRONTEND_URL to the public HTTPS URL in production.")
+        if not self.get_public_app_url().startswith("https://"):
+            raise ValueError("Set PUBLIC_APP_URL to the public HTTPS URL in production.")
         return self
 
 

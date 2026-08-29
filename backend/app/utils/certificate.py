@@ -55,12 +55,18 @@ def _logo_data_uri() -> str:
 
 
 def _qr(token: str) -> str:
+    """Build an in-memory QR code for the configured public verifier URL."""
     image = io.BytesIO()
-    qrcode.make(f"{settings.FRONTEND_URL.rstrip('/')}/verify-certificate?token={token}").save(
+    qrcode.make(certificate_verify_url(token)).save(
         image,
         format="PNG",
     )
     return "data:image/png;base64," + base64.b64encode(image.getvalue()).decode("ascii")
+
+
+def certificate_verify_url(token: str) -> str:
+    """Return the exact public URL encoded into a certificate QR code."""
+    return f"{settings.get_public_app_url()}/verify-certificate?token={token}"
 
 
 def render_certificate_html(db: Session, application: ServiceApplication, certificate: Certificate) -> str:
@@ -90,7 +96,7 @@ def render_certificate_html(db: Session, application: ServiceApplication, certif
 
     esc = lambda value: html.escape(str(value), quote=True)
     logo_uri = _logo_data_uri()
-    logo_fallback = f"{settings.FRONTEND_URL.rstrip('/')}/furfuri_nagar.png"
+    logo_fallback = f"{settings.get_public_app_url()}/furfuri_nagar.png"
     logo_markup = (
         f'<img class="logo" src="{logo_uri}" alt="Furfuri Nagar Union Parishad logo" onerror="if(!this.dataset.fallbackShown){{this.dataset.fallbackShown=1;this.src=\'{esc(logo_fallback)}\'}}">'
         if logo_uri

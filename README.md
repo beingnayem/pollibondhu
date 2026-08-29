@@ -1,103 +1,105 @@
-# PolliBondhu (পল্লীবন্ধু) - Digital Union Parishad Platform
+# Furfuri Nagar Union Parishad
 
-PolliBondhu is a modern, digital Union Parishad platform tailored for rural municipalities in Bangladesh. It connects citizens with local government services, community boards (Shomaj), agricultural consultation, dynamic forms, and transaction verifications.
+Furfuri Nagar Union Parishad is a full-stack digital Union Parishad management
+platform for citizens, officers, and administrators. PolliBondhu remains the
+internal project name; the product name shown to users is **Furfuri Nagar Union
+Parishad**.
 
----
+## What is implemented
 
-## 1. Repository Structure
+- Citizen registration, authentication, profile editing, and role-based routing.
+- Dynamic service forms, application tracking, payment submission/verification,
+  status history, and HTML certificate download.
+- Certificate QR verification, Furfuri Nagar branding, signatures, watermark,
+  and print-safe premium styling.
+- Admin workspaces for users/staff, services, applications, payments,
+  announcements, complaints, agriculture, appointments, directories, events,
+  surveys, projects, analytics, and audit logs.
+- Community Shomaj posts, notifications, emergency contacts, crops, NGOs, and
+  weather support.
 
-This repository follows a strict architectural and operational layout:
+## Stack
 
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, React Router, TanStack Query |
+| Backend | FastAPI, SQLAlchemy, Alembic, Pydantic |
+| Data | PostgreSQL; Supabase transaction pooler for hosted production |
+| Cache | Redis/Render Key Value for token revocation and cache support |
+| Delivery | Docker, Nginx, Render Blueprint |
+
+## Run locally
+
+Local development starts an isolated PostgreSQL database:
+
+```bash
+docker compose -f docker-compose.yml up -d --build
 ```
-/
-├── backend/            # FastAPI, SQLAlchemy, Alembic, Pydantic, JWT Auth
-├── frontend/           # React, TypeScript, Vite, TanStack Query, CSS Tokens
-├── infra/              # Orchestration files (Nginx, SSL/TLS reverse proxy configurations)
-├── docs/               # Formal system, database, and design documentation
-├── docker-compose.yml  # Unified orchestration for development
-└── README.md           # This file
+
+Open `http://localhost`. Stop it with:
+
+```bash
+docker compose -f docker-compose.yml down
 ```
 
----
+## Run against Supabase
 
-## 2. Project Documentation Index
+Set the Supabase transaction-pooler URL in the ignored `backend/.env`, then:
 
-Detailed requirements, data structures, and styling guidelines are available in the [docs](file:///Code/MU/Gogol_Web/docs) folder:
-*   [SRS (Software Requirements)](file:///Code/MU/Gogol_Web/docs/SRS.md) - Project scope, target user personas, module requirements, and system boundaries.
-*   [Role & Permission Architecture](file:///Code/MU/Gogol_Web/docs/roles_permissions.md) - Complete RBAC definition, role responsibilities, and functional permission matrix.
-*   [User Journeys](file:///Code/MU/Gogol_Web/docs/user_journeys.md) - Step-by-step descriptions for the 16 core citizen, admin, and officer workflows.
-*   [System Architecture Design](file:///Code/MU/Gogol_Web/docs/architecture.md) - System layout, network isolation plans, and dynamic component data flows.
-*   [Domain Modules Structure](file:///Code/MU/Gogol_Web/docs/domain_modules.md) - Responsibilities, public methods, and event loops for the 19 domain modules (circular dependency check).
-*   [ADRs (Architecture Decisions)](file:///Code/MU/Gogol_Web/docs/adr.md) - Rationale, context, and consequences for 13 major technical choices.
-*   [Database Entities Schema](file:///Code/MU/Gogol_Web/docs/database_entities.md) - Complete PostgreSQL entity properties, data types, keys, and indexing rules.
-*   [Entity Relationship Diagram (ERD)](file:///Code/MU/Gogol_Web/docs/erd.md) - Cardinality guidelines, foreign keys, and ER mappings.
-*   [Database Schema Review & Corrections](file:///Code/MU/Gogol_Web/docs/database_review.md) - Schema validation version drift resolutions, RLS configuration, and performance indexing.
-*   [Visual Identity & Direction](file:///Code/MU/Gogol_Web/docs/visual_direction.md) - Design principles, Bangladesh-inspired emerald and amber theme, typography, and touch target rules.
-*   [Centralized Design Tokens](file:///Code/MU/Gogol_Web/docs/design_tokens.md) - Standardized layout, padding, font-scale, and transition speed variables.
-*   [Reusable Component System](file:///Code/MU/Gogol_Web/docs/component_system.md) - Scaffolding layout templates, atomic primitives, and composite widgets.
-*   [User Experience (UX) Standards](file:///Code/MU/Gogol_Web/docs/ux_standards.md) - Skeletons, validation behaviors, dialog triggers, and mobile navigation principles.
+```bash
+docker compose -f docker-compose.production.yml up -d --build
+```
 
----
+Verify the connection:
 
-## 3. Local Development Startup
+```bash
+docker compose -f docker-compose.production.yml exec backend python scripts/check_database_connection.py
+```
 
-For a Render production deployment, see
+Stop this stack with:
+
+```bash
+docker compose -f docker-compose.production.yml down
+```
+
+Run migrations only when required:
+
+```bash
+docker compose -f docker-compose.production.yml exec backend alembic upgrade head
+```
+
+## Environment and security
+
+Copy `backend/.env.example` for local reference only; do not commit
+`backend/.env`. Production needs `DATABASE_URL`, a strong `SECRET_KEY`, HTTPS
+`FRONTEND_URL`, and explicit `BACKEND_CORS_ORIGINS`. URL-encode special
+characters in PostgreSQL passwords. Rotate any credential that was shared
+outside your password manager.
+
+Set `PUBLIC_APP_URL` to the public HTTPS domain used by certificate QR codes;
+locally it defaults to `http://localhost`.
+
+## Deployment
+
+Render is configured through [render.yaml](render.yaml). It builds
+[Dockerfile.render](Dockerfile.render), runs Alembic migrations before deploy,
+serves the React bundle with Nginx, proxies `/api`, attaches persistent upload
+storage, and uses a managed Key Value cache. See
 [Render deployment](docs/render_deployment.md).
 
-### 3.1. Prerequisite Checks
-Ensure you have the following installed on your machine:
-*   Python 3.11+
-*   Node.js 20+
-*   PostgreSQL 15+ (if running without Docker)
-*   Redis 7+ (if running without Docker)
+## Documentation
 
-### 3.2. Running with Docker Compose (Recommended)
-Launch the complete isolated network (PostgreSQL, Redis, FastAPI, React, and Nginx reverse proxy) in one go:
-```bash
-docker compose -f docker-compose.yml up --build
-```
-Once started, the application will be accessible at:
-*   Frontend: `http://localhost/` (routed through Nginx)
-*   Backend API Swagger Docs: `http://localhost/api/v1/docs` (routed through Nginx)
-*   *Note: Only the Nginx port is exposed to the host machine. Databases and intermediate APIs remain private inside the Docker network.*
+- [System requirements](docs/SRS.md)
+- [Architecture](docs/architecture.md)
+- [Roles and permissions](docs/roles_permissions.md)
+- [Database entities](docs/database_entities.md) and [ERD](docs/erd.md)
+- [User journeys](docs/user_journeys.md)
+- [Domain modules](docs/domain_modules.md)
+- [Design tokens](docs/design_tokens.md), [visual direction](docs/visual_direction.md), and [UX standards](docs/ux_standards.md)
+- [Architecture decisions](docs/adr.md) and [database review](docs/database_review.md)
 
-### 3.3. Running Locally (Without Docker)
-1.  **Start Backend**:
-    ```bash
-    cd backend
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    PYTHONPATH=. uvicorn app.main:app --reload --port 8000
-    ```
-2.  **Start Frontend**:
-    ```bash
-    cd frontend
-    npm install
-    npm run dev
-    ```
+## Verification
 
-### 3.4. Database environments
-
-Local development defaults to the PostgreSQL container in `docker-compose.yml`.
-For production, the backend reads `DATABASE_URL` from the deployment environment;
-use the Supabase URL with `sslmode=require` and URL-encode reserved password
-characters (for example, `@` becomes `%40`). Do not commit this value to an
-`.env` file. The production Compose configuration is available as:
-
-```bash
-docker compose -f docker-compose.production.yml up --build
-```
-
-Before starting a production backend, run database migrations from the backend
-container or deployment release command:
-
-```bash
-alembic upgrade head
-```
-
-To validate the deployed database configuration without changing data, use:
-
-```bash
-PYTHONPATH=. python scripts/check_database_connection.py
-```
+The API health endpoint is `/api/v1/health`. A healthy deployment reports the
+backend, PostgreSQL database, and Redis/Key Value state. The public certificate
+verification page is `/verify-certificate?token=…`.
