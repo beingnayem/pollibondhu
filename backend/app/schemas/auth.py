@@ -104,6 +104,14 @@ class RefreshTokenRequest(BaseModel):
 class PasswordResetRequest(BaseModel):
     phone: str
 
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, value: str) -> str:
+        pattern = r"^(?:\+88)?01[3-9]\d{8}$"
+        if not re.match(pattern, value):
+            raise ValueError("Enter a valid Bangladesh mobile number.")
+        return value
+
 
 class PasswordResetConfirm(BaseModel):
     reset_token: str

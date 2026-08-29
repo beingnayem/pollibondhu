@@ -31,5 +31,6 @@ selected payment method only; they should not colour the entire page.
 Certificates use a formal print-oriented presentation: a subtle texture,
 double frame, official logo watermark, Furfuri Nagar logo, service-specific
 details, QR verification code, and the predefined chairman and co-chairman
-signatures. The visual should remain uncluttered and must not rely on a table
-layout for its information hierarchy.
+signatures. Authority signatures use a handwritten treatment without divider
+lines above them. The visual should remain uncluttered and must not rely on a
+table layout for its information hierarchy.

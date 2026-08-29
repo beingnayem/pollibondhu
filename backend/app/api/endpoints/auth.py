@@ -16,7 +16,7 @@ from app.schemas.auth import (
     PasswordResetRequest,
     PasswordResetConfirm,
 )
-from app.core.exceptions import ValidationError
+from app.core.exceptions import ObjectNotFoundError, ValidationError
 from app.core.security import (
     hash_password,
     verify_password,
@@ -203,21 +203,22 @@ def logout(
 @router.post("/password-reset/request")
 def request_password_reset(request_in: PasswordResetRequest, db: Session = Depends(get_db)):
     """
-    Initiates a password reset request. Generates a secure, short-lived reset token.
-    Always returns a successful message and identical token structure (real or mock)
-    to prevent user account enumeration.
+    Initiates a password reset request for a registered account only.
+    The frontend intentionally handles an unknown phone locally so the user can
+    correct it without leaving the recovery form.
     """
     user = db.query(User).filter(User.phone == request_in.phone).first()
 
-    if user:
-        token = create_password_reset_token(user.id)
-    else:
-        # Generate a dummy UUID and sign a valid-looking dummy token to prevent timing & enumeration attacks
-        dummy_id = uuid.uuid4()
-        token = create_password_reset_token(dummy_id)
+    if not user:
+        raise ObjectNotFoundError(
+            message="No Furfuri Nagar account is registered with this phone number.",
+            code="PHONE_NOT_REGISTERED",
+        )
+
+    token = create_password_reset_token(user.id)
 
     return {
-        "message": "If the phone number is registered, a password reset token has been issued.",
+        "message": "Your account was found. You can now set a new password.",
         "reset_token": token
     }
 

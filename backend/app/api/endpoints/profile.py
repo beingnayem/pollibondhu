@@ -6,9 +6,10 @@ from app.db.session import get_db
 from app.models.user import User
 from app.models.profile import Profile
 from app.schemas.auth import UserResponse
-from app.schemas.profile import ProfileUpdate
+from app.schemas.profile import PasswordChange, ProfileUpdate
 from app.api.deps import get_current_active_user
 from app.core.exceptions import ValidationError
+from app.core.security import hash_password, verify_password
 
 router = APIRouter()
 
@@ -51,6 +52,30 @@ def update_profile(
     db.commit()
     db.refresh(current_user)
     return current_user
+
+
+@router.post("/change-password")
+def change_password(
+    password_in: PasswordChange,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_active_user),
+):
+    """Changes the authenticated user's password after verifying the current one."""
+    if not verify_password(password_in.current_password, current_user.password_hash):
+        raise ValidationError(
+            message="Your current password is incorrect.",
+            code="CURRENT_PASSWORD_INCORRECT",
+        )
+    if verify_password(password_in.new_password, current_user.password_hash):
+        raise ValidationError(
+            message="Choose a new password that is different from your current password.",
+            code="PASSWORD_UNCHANGED",
+        )
+
+    current_user.password_hash = hash_password(password_in.new_password)
+    db.add(current_user)
+    db.commit()
+    return {"message": "Password changed successfully."}
 
 
 @router.post("/picture", response_model=UserResponse)

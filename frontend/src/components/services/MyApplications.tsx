@@ -680,23 +680,17 @@ export function MyApplications() {
                       <img 
                         src={selectedApp.certificate.qr_code_url} 
                         alt="Verification QR Code" 
-                        style={{ width: '60px', height: '60px', borderRadius: 'var(--radius-sm)', border: '1px solid #cbd5e1' }} 
+                        style={{ width: '72px', height: '72px', padding: '4px', objectFit: 'contain', imageRendering: 'pixelated', backgroundColor: '#fff', borderRadius: 'var(--radius-sm)', border: '1px solid #94a3b8' }}
                       />
                     ) : (
-                      <div style={{ width: '56px', height: '56px', border: '1px solid #cbd5e1', padding: '3px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderRadius: 'var(--radius-sm)' }}>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '2px', width: '100%', height: '100%' }}>
-                          {[...Array(16)].map((_, i) => (
-                            <div key={i} style={{ backgroundColor: (i*3+7)%5===0 ? '#000' : 'transparent', width: '100%', height: '100%' }} />
-                          ))}
-                        </div>
+                      <div style={{ width: '72px', minHeight: '72px', padding: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', backgroundColor: '#f8fafc', borderRadius: 'var(--radius-sm)', border: '1px solid #cbd5e1', color: '#64748b', fontFamily: 'sans-serif', fontSize: '0.625rem', lineHeight: 1.35 }}>
+                        QR will be ready with the certificate
                       </div>
                     )}
                   </div>
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{ borderBottom: '1px solid #475569', width: '120px', marginInline: 'auto', height: '24px', position: 'relative' }}>
-                      <span style={{ position: 'absolute', bottom: '2px', left: '10px', fontFamily: 'cursive', fontSize: '0.75rem', color: 'var(--primary)', transform: 'rotate(-5deg)', opacity: 0.8 }}>Parishad Chairman</span>
-                    </div>
-                    <span style={{ fontSize: '0.5625rem', color: '#64748b', display: 'block', marginTop: '0.25rem' }}>Authorized Chairman Seal</span>
+                  <div style={{ textAlign: 'center', minWidth: '140px' }}>
+                    <span style={{ display: 'block', fontFamily: "'Segoe Print', 'Bradley Hand', 'Brush Script MT', cursive", fontSize: '1rem', fontWeight: 500, color: '#174940', transform: 'rotate(-4deg) skewX(-6deg)', letterSpacing: '0.04em', marginBottom: '0.4rem' }}>Abbas Mia</span>
+                    <span style={{ fontSize: '0.5625rem', color: '#64748b', display: 'block' }}>Chairman, Furfuri Nagar Union Parishad</span>
                   </div>
                 </div>
 

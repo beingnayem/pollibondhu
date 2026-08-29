@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldCheck } from 'lucide-react';
 import { apiClient } from '../../api/client';
+import { PasswordChangeForm } from '../auth/PasswordChangeForm';
 
 type User = { phone: string; role: string; profile?: { full_name_en: string; full_name_bn: string; nid?: string; brn?: string; date_of_birth?: string; ward_number?: number; village?: string } };
 
@@ -65,6 +66,7 @@ export function CitizenProfile() {
         {save.isSuccess && <p style={{ margin: 0, color: 'var(--primary)', display: 'flex', gap: '.4rem' }}><ShieldCheck size={18} /> Profile updated successfully.</p>}
         <button className="btn btn-primary" type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save profile changes'}</button>
       </form>}
+      <div style={{ padding: '0 2rem 2rem' }}><PasswordChangeForm /></div>
     </div>
   </div>;
 }

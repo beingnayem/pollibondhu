@@ -30,7 +30,7 @@ export function Login() {
       const response = await apiClient.post<{ access_token: string; refresh_token: string }>('/auth/login', {
         phone,
         password,
-      });
+      }, { headers: { 'X-Handle-Error-Locally': 'true' } });
       const authenticatedUser = await login(response.access_token, response.refresh_token);
       if (!authenticatedUser) {
         throw new Error('Unable to load your account profile. Please try again.');
@@ -225,6 +225,9 @@ export function Login() {
             {isSubmitting ? t('auth.signingIn') : t('auth.loginBtn')}
           </button>
         </form>
+        <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+          <Link to="/forgot-password" style={{ fontSize: '0.875rem', fontWeight: 700 }}>Forgot password?</Link>
+        </div>
 
         {/* Footer info */}
         <div style={{ textAlign: 'center', marginTop: '2rem', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>

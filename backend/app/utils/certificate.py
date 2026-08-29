@@ -56,12 +56,14 @@ def _logo_data_uri() -> str:
 
 def _qr(token: str) -> str:
     """Build an in-memory QR code for the configured public verifier URL."""
+    return "data:image/png;base64," + base64.b64encode(certificate_qr_png(token)).decode("ascii")
+
+
+def certificate_qr_png(token: str) -> bytes:
+    """Return the verification QR image without storing a file on disk."""
     image = io.BytesIO()
-    qrcode.make(certificate_verify_url(token)).save(
-        image,
-        format="PNG",
-    )
-    return "data:image/png;base64," + base64.b64encode(image.getvalue()).decode("ascii")
+    qrcode.make(certificate_verify_url(token)).save(image, format="PNG")
+    return image.getvalue()
 
 
 def certificate_verify_url(token: str) -> str:
@@ -154,14 +156,13 @@ h2{{margin:10px 0 2px;color:#8a621b;font-size:23px;text-transform:uppercase}}
 .detail{{padding:10px 12px;border-left:3px solid #bd963d;background:#f6f8f6;font:11px Arial;display:flex;justify-content:space-between;gap:12px}}
 .detail b{{color:#174940;text-align:right}}
 .signatures{{display:grid;grid-template-columns:1fr 1fr 100px;gap:20px;align-items:end;margin-top:28px;font:11px Arial}}
-.sign{{border-top:1px solid #32433e;padding-top:7px;text-align:center}}
-.signature-name{{display:block;color:#174940;font:400 24px/1.05 'Brush Script MT','Segoe Script','Snell Roundhand',cursive;letter-spacing:.02em;transform:rotate(-2deg);margin-bottom:4px}}
-.signature-line{{width:78%;height:1px;margin:6px auto 0;background:linear-gradient(90deg,transparent,rgba(23,73,64,.75),transparent)}}
+.sign{{padding-top:7px;text-align:center}}
+.signature-name{{display:block;color:#174940;font:400 29px/1.02 'Segoe Print','Bradley Hand','Brush Script MT','Snell Roundhand',cursive;letter-spacing:.045em;transform:rotate(-3deg) skewX(-5deg);margin-bottom:8px;text-shadow:.35px .35px 0 rgba(23,73,64,.24)}}
 .qr{{text-align:center;font-size:9px;color:#174940}}
 .qr img{{display:block;width:88px;height:88px;margin:auto}}
 .footer{{margin-top:14px;padding-top:10px;border-top:1px solid #d7c18c;color:#68756f;font:10px Arial}}
 @media print{{body{{background:#fff}}}}
-</style></head><body><main class="certificate">{watermark_markup}<header><div class="brand">{logo_markup}<h1>{esc(context['union_name_en']).upper()}</h1><p class="bangla">{esc(context['union_name_bn'])}</p><p class="bangla">{esc(context['upazila'])}, {esc(context['district'])}</p></div></header><section class="title"><span class="ribbon">OFFICIAL SERVICE CERTIFICATE</span><h2>{esc(template.get('title_en', service.title_en))}</h2><p>{esc(template.get('title_bn', service.title_bn))}</p></section><section class="meta"><div><span>CERTIFICATE NO.</span>{esc(certificate.certificate_number)}</div><div><span>SERVICE / MODULE</span>{esc(service.title_en)}</div><div><span>ISSUED ON</span>{esc(context['issued_date'])}</div></section><section class="body">{body_en}<br><br>{body_bn}</section><h3>Certified service details / সেবার তথ্য</h3><section class="details">{details}</section><section class="signatures"><div class="sign"><span class="signature-name">{chairman}</span><div class="signature-line"></div><span>Chairman, Furfuri Nagar Union Parishad</span></div><div class="sign"><span class="signature-name">{co_chairman}</span><div class="signature-line"></div><span>Co-Chairman, Furfuri Nagar Union Parishad</span></div><div class="qr"><img src="{_qr(certificate.verification_token)}" alt="Certificate QR code">Scan to verify</div></section><footer class="footer">{esc(template.get('footer_text_en') or 'This digitally generated certificate is valid when verified by QR code.')}<br>{esc(template.get('footer_text_bn') or 'কিউআর কোডের মাধ্যমে যাচাইকৃত এই ডিজিটাল সনদটি বৈধ।')}</footer></main></body></html>"""
+</style></head><body><main class="certificate">{watermark_markup}<header><div class="brand">{logo_markup}<h1>{esc(context['union_name_en']).upper()}</h1><p class="bangla">{esc(context['union_name_bn'])}</p><p class="bangla">{esc(context['upazila'])}, {esc(context['district'])}</p></div></header><section class="title"><span class="ribbon">OFFICIAL SERVICE CERTIFICATE</span><h2>{esc(template.get('title_en', service.title_en))}</h2><p>{esc(template.get('title_bn', service.title_bn))}</p></section><section class="meta"><div><span>CERTIFICATE NO.</span>{esc(certificate.certificate_number)}</div><div><span>SERVICE / MODULE</span>{esc(service.title_en)}</div><div><span>ISSUED ON</span>{esc(context['issued_date'])}</div></section><section class="body">{body_en}<br><br>{body_bn}</section><h3>Certified service details / সেবার তথ্য</h3><section class="details">{details}</section><section class="signatures"><div class="sign"><span class="signature-name">{chairman}</span><span>Chairman, Furfuri Nagar Union Parishad</span></div><div class="sign"><span class="signature-name">{co_chairman}</span><span>Co-Chairman, Furfuri Nagar Union Parishad</span></div><div class="qr"><img src="{_qr(certificate.verification_token)}" alt="Certificate QR code">Scan to verify</div></section><footer class="footer">{esc(template.get('footer_text_en') or 'This digitally generated certificate is valid when verified by QR code.')}<br>{esc(template.get('footer_text_bn') or 'কিউআর কোডের মাধ্যমে যাচাইকৃত এই ডিজিটাল সনদটি বৈধ।')}</footer></main></body></html>"""
 
 
 def generate_certificate_and_qr(db: Session, application: ServiceApplication, issued_by: User) -> Certificate:

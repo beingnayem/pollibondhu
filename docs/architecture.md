@@ -59,4 +59,8 @@ https://furfurinagarup.onrender.com/verify-certificate?token=TOKEN
 ```
 
 For local work `PUBLIC_APP_URL=http://localhost` is used. Certificate HTML is
-generated when downloaded, so a new download reflects the current domain.
+generated when downloaded, so a new download reflects the current domain. The
+citizen certificate preview obtains its scannable QR image from the public,
+on-demand endpoint `GET /api/v1/certificates/{certificate_id}/qr`. QR PNG files
+are never persisted; the endpoint generates the image from the certificate's
+verification token.

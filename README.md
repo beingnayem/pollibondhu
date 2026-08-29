@@ -101,6 +101,14 @@ outside your password manager.
 Set `PUBLIC_APP_URL` to the public HTTPS domain used by certificate QR codes;
 locally it defaults to `http://localhost`.
 
+## Certificate QR codes
+
+QR images are generated on demand and are not written to local or persistent
+storage. Issued-certificate previews load a scannable image from
+`/api/v1/certificates/{certificate_id}/qr`; downloaded certificate HTML embeds
+the same verification QR code. Both point to
+`PUBLIC_APP_URL/verify-certificate?token=…`.
+
 ## Deployment
 
 Render is configured through [render.yaml](render.yaml). It builds

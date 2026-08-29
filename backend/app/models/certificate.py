@@ -29,4 +29,6 @@ class Certificate(Base):
 
     @property
     def qr_code_url(self) -> str | None:
-        return f"/api/static/qrcodes/{self.certificate_number}.png" if self.qr_code_path else None
+        # QR images are generated on demand; certificates do not need QR files
+        # persisted on the application filesystem.
+        return f"/api/v1/certificates/{self.id}/qr"

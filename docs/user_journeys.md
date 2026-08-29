@@ -11,8 +11,9 @@
 5. Authorized staff verify payment and progress application status.
 6. On `Issued`, the citizen sees the certificate in the portal. `/certificates`
    also redirects to that portal for notification compatibility.
-7. Certificate download generates HTML with Furfuri branding, signatures, and a
-   QR URL from `PUBLIC_APP_URL`.
+7. The portal preview loads a scannable QR image on demand. Certificate download
+   generates HTML with Furfuri branding, the handwritten Abbas Mia and Koddus
+   Ali signatures, and a QR URL from `PUBLIC_APP_URL`; no QR image is stored.
 8. Anyone scans the QR and reaches `/verify-certificate?token=…`; the API
    returns public certificate validity data.
 

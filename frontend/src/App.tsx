@@ -1,9 +1,9 @@
-import { BrowserRouter as Router, Routes, Route, Link, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { CitizenLayout } from './components/layout/CitizenLayout';
 import { AdminLayout } from './components/layout/AdminLayout';
 import { PageLayout } from './components/layout/PageLayout';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { 
   Shield, 
   Users, 
@@ -55,7 +55,8 @@ import {
 } from './components/admin';
 import { ShomajFeed } from './components/shomaj';
 import { ServicesDirectory, VerifyCertificate, CitizenAnnouncements, CitizenPortal, CitizenProfile } from './components/services';
-import { GlobalSearch, LanguageProvider } from './components/common';
+import { ErrorPage, GlobalSearch, LanguageProvider } from './components/common';
+import { ForgotPassword, ResetPassword } from './components/auth/PasswordRecovery';
 
 interface LandingWeather {
   temp_c: number;
@@ -86,6 +87,7 @@ export default function App() {
         <LanguageProvider>
           <Router>
             <GlobalSearch />
+            <HttpErrorNavigator />
             <Routes>
             {/* Public / Citizen Routes */}
             <Route path="/" element={<CitizenLayout><LandingPage /></CitizenLayout>} />
@@ -125,6 +127,9 @@ export default function App() {
             {/* Auth Portals */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/error/:status" element={<ErrorPage />} />
 
             {/* Admin routes wrapped in AdminLayout and ProtectedRoute guards */}
             <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
@@ -268,13 +273,30 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<ErrorPage status={404} />} />
             </Routes>
           </Router>
         </LanguageProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
+}
+
+function HttpErrorNavigator() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const navigateToError = (event: Event) => {
+      const status = (event as CustomEvent<{ status?: number }>).detail?.status;
+      if ([400, 403, 404, 408, 429, 500, 502, 503, 504].includes(status || 0)) {
+        navigate(`/error/${status}`, { state: { fromApi: true } });
+      }
+    };
+    window.addEventListener('pollibondhu:http-error', navigateToError);
+    return () => window.removeEventListener('pollibondhu:http-error', navigateToError);
+  }, [navigate]);
+
+  return null;
 }
 
 function LegacyComplaintRedirect() {

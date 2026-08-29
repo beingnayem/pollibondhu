@@ -343,31 +343,10 @@ def test_password_reset_success():
     assert conf_response_retry.status_code == 400
 
 
-def test_password_reset_enumeration_protection():
+def test_password_reset_requires_registered_phone():
     # Request password reset for unregistered number
     req_payload = {"phone": "01700000000"}  # unregistered
     req_response = client.post("/api/v1/auth/password-reset/request", json=req_payload)
-    
-    # Assert successful status code and valid dummy reset_token generated (prevents enumeration)
-    assert req_response.status_code == 200
-    req_data = req_response.json()
-    assert "reset_token" in req_data
-    dummy_token = req_data["reset_token"]
 
-    # Confirm password reset with dummy token
-    conf_payload = {
-        "reset_token": dummy_token,
-        "new_password": "dummysecurepassword123"
-    }
-    conf_response = client.post("/api/v1/auth/password-reset/confirm", json=conf_payload)
-    
-    # Assert confirm returns 200 (prevents timings & enumeration)
-    assert conf_response.status_code == 200
-    
-    # Verify login with the phone still fails (actual user was never updated)
-    login_payload = {
-        "phone": "01700000000",
-        "password": "dummysecurepassword123"
-    }
-    login_response = client.post("/api/v1/auth/login", json=login_payload)
-    assert login_response.status_code == 400
+    assert req_response.status_code == 404
+    assert req_response.json()["code"] == "PHONE_NOT_REGISTERED"

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
 import { PageLayout } from '../layout/PageLayout';
+import { PasswordChangeForm } from '../auth/PasswordChangeForm';
 
 type Profile = {
   phone: string;
@@ -73,6 +74,7 @@ export function AdminProfile() {
         {save.isError && <p style={{ color: 'var(--danger)', margin: 0 }}>Could not save your profile.</p>}
         <button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save profile'}</button>
       </form>}
+      <PasswordChangeForm />
     </div>
   </PageLayout>;
 }

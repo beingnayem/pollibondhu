@@ -466,6 +466,45 @@ a:hover {
 .developer-contact-links { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem; }
 .developer-contact-links a { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 38px; padding: 0.45rem 0.75rem; border: 1px solid var(--surface-border); border-radius: var(--radius-md); background: var(--surface); color: var(--text-secondary); font-size: 0.8125rem; font-weight: 700; box-shadow: var(--shadow-sm); }
 .developer-contact-links a:hover, .developer-contact-links a:focus-visible { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+.auth-page-shell { min-height: 100dvh; display: grid; place-items: center; padding: clamp(1rem, 4vw, 3rem); background: radial-gradient(circle at top right, color-mix(in srgb, var(--primary) 13%, transparent), transparent 36%), var(--background); }
+.auth-recovery-card { width: min(100%, 480px); padding: clamp(1.25rem, 4vw, 2.5rem); }
+.auth-back-link { display: inline-flex; align-items: center; gap: 0.45rem; margin-bottom: 1.5rem; color: var(--text-secondary); font-size: 0.875rem; font-weight: 700; }
+.auth-recovery-heading { text-align: center; }
+.auth-recovery-icon, .error-page-icon { width: 3.5rem; height: 3.5rem; display: grid; place-items: center; margin: 0 auto 1rem; border-radius: 1.1rem; background: var(--primary-light); color: var(--primary); }
+.auth-recovery-heading h1 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 5vw, 2rem); }
+.auth-recovery-heading p { margin-bottom: 0; font-size: 0.9rem; }
+.auth-recovery-form { display: grid; gap: 0.6rem; margin-top: 1.5rem; }
+.auth-recovery-form label { color: var(--text-primary); font-size: 0.875rem; font-weight: 700; }
+.auth-recovery-form input { width: 100%; min-height: 46px; padding: 0.7rem 0.85rem; border: 1px solid var(--surface-border); border-radius: var(--radius-md); background: var(--surface); color: var(--text-primary); }
+.auth-recovery-form input:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 17%, transparent); }
+.auth-input-with-icon { position: relative; }
+.auth-input-with-icon svg { position: absolute; top: 50%; left: 0.9rem; transform: translateY(-50%); color: var(--text-tertiary); pointer-events: none; }
+.auth-input-with-icon input { padding-left: 2.7rem; }
+.auth-recovery-form .btn { width: 100%; min-height: 46px; margin-top: 0.6rem; }
+.auth-message { display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem; padding: 0.8rem 0.9rem; border: 1px solid var(--surface-border); border-radius: var(--radius-md); font-size: 0.875rem; }
+.auth-message--error { border-color: color-mix(in srgb, var(--danger) 35%, var(--surface-border)); background: var(--danger-light); color: var(--danger); }
+.auth-message--success { border-color: color-mix(in srgb, var(--success) 35%, var(--surface-border)); background: var(--success-light); color: var(--success); }
+.password-change-card { margin-top: 1.5rem; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--surface-border); border-radius: var(--radius-lg); background: var(--surface-light); }
+.password-change-heading { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 1rem; }
+.password-change-heading > span { width: 2.4rem; height: 2.4rem; display: grid; place-items: center; flex: 0 0 auto; border-radius: var(--radius-md); background: var(--primary-light); color: var(--primary); }
+.password-change-heading h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.password-change-heading p { margin: 0; font-size: 0.84rem; }
+.password-change-form { display: grid; gap: 0.7rem; }
+.password-change-form label { display: grid; gap: 0.35rem; color: var(--text-primary); font-size: 0.85rem; font-weight: 700; }
+.password-change-form input { width: 100%; min-height: 44px; padding: 0.65rem 0.8rem 0.65rem 2.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius-md); background: var(--surface); color: var(--text-primary); }
+.password-change-form input:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent); }
+.password-change-form .btn { justify-self: start; margin-top: 0.35rem; }
+.password-change-message { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.85rem; padding: 0.65rem 0.75rem; border-radius: var(--radius-md); font-size: 0.84rem; font-weight: 600; }
+.password-change-message--error { background: var(--danger-light); color: var(--danger); }
+.password-change-message--success { background: var(--success-light); color: var(--success); }
+.error-page-shell { min-height: 100dvh; display: grid; place-items: center; padding: clamp(1rem, 4vw, 3rem); background: radial-gradient(circle at 15% 12%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 32%), var(--background); }
+.error-page-card { width: min(100%, 640px); padding: clamp(1.5rem, 5vw, 3.25rem); border: 1px solid var(--surface-border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-lg); text-align: center; }
+.error-page-logo { width: 4rem; height: 4rem; margin-bottom: 1rem; object-fit: contain; }
+.error-page-code { color: var(--primary); font-family: var(--font-heading); font-size: clamp(4rem, 16vw, 8rem); font-weight: 800; letter-spacing: -0.09em; line-height: 0.9; }
+.error-page-icon { margin-top: 1.25rem; }
+.error-page-card h1 { margin: 0 0 0.6rem; font-size: clamp(1.55rem, 5vw, 2.25rem); }
+.error-page-card > p:not(.union-slogan) { max-width: 48ch; margin-inline: auto; }
+.error-page-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
 @media (hover: hover) { .developer-showcase:hover .developer-photo-frame { transform: translateY(-5px) rotate(-1.5deg); box-shadow: 0 22px 40px rgba(6, 78, 59, 0.28); } .developer-showcase:hover .developer-photo-frame img { transform: scale(1.06); } }
 
 @keyframes pageEnter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -490,6 +529,7 @@ a:hover {
   .developer-showcase { grid-template-columns: 1fr; text-align: center; }
   .developer-showcase-copy p { margin-inline: auto; }
   .developer-contact-links { justify-content: center; }
+  .error-page-actions .btn { flex: 1 1 11rem; }
   .about-story h3 { font-size: 1.4rem; }
   .dashboard-analytics-grid { grid-template-columns: 1fr; }
 }

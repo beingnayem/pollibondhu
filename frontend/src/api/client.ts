@@ -22,6 +22,8 @@ async function request<T>(
   const token = localStorage.getItem('auth_token');
 
   const headers = new Headers(options.headers);
+  const handleHttpErrorGlobally = !headers.has('X-Handle-Error-Locally');
+  headers.delete('X-Handle-Error-Locally');
   if (!headers.has('Content-Type') && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
@@ -42,12 +44,16 @@ async function request<T>(
       // JSON parsing failed, use defaults
     }
 
-    throw new ApiError(
+    const apiError = new ApiError(
       errData.detail || 'An unexpected error occurred.',
       errData.error || 'Server Error',
       errData.code || 'UNKNOWN_ERROR',
       response.status
     );
+    if (handleHttpErrorGlobally && [400, 403, 404, 408, 429, 500, 502, 503, 504].includes(response.status)) {
+      window.dispatchEvent(new CustomEvent('pollibondhu:http-error', { detail: { status: response.status } }));
+    }
+    throw apiError;
   }
 
   // Handle 204 No Content

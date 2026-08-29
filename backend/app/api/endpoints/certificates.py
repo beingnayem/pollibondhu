@@ -1,7 +1,7 @@
 import uuid
 from typing import Any
 from fastapi import APIRouter, Depends, Query, status
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from sqlalchemy.orm import Session
 
 from app.api import deps
@@ -14,9 +14,21 @@ from app.core.permissions import Role
 from app.core.exceptions import PermissionDeniedError
 from app.core.errors import ObjectNotFoundError
 from app.schemas.certificate import CertificateVerifyResponse, CertificateResponse
-from app.utils.certificate import render_certificate_html
+from app.utils.certificate import certificate_qr_png, render_certificate_html
 
 router = APIRouter()
+
+
+@router.get("/{certificate_id}/qr", response_class=Response)
+def certificate_qr_preview(
+    certificate_id: uuid.UUID,
+    db: Session = Depends(get_db),
+) -> Response:
+    """Generate the certificate QR image on demand without storing it on disk."""
+    certificate = db.query(Certificate).filter(Certificate.id == certificate_id, Certificate.is_active.is_(True)).first()
+    if not certificate:
+        raise ObjectNotFoundError(message="Certificate QR code is not available.")
+    return Response(content=certificate_qr_png(certificate.verification_token), media_type="image/png")
 
 @router.get("/verify", response_model=CertificateVerifyResponse)
 def verify_certificate(
