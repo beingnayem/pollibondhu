@@ -304,6 +304,7 @@ storage, and uses a managed Key Value cache. See
 
 ## Documentation
 
+- [Project description](PROJECT_DESCRIPTION.md)
 - [System requirements](docs/SRS.md)
 - [Architecture](docs/architecture.md)
 - [Roles and permissions](docs/roles_permissions.md)
