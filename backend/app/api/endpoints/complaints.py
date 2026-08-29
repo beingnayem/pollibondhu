@@ -7,11 +7,15 @@ from app.api import deps
 from app.db.session import get_db
 from app.models.user import User
 from app.models.complaint import Complaint, ComplaintTimeline
-from app.services.notification import notification_service
 from app.services.audit import record_audit
+from app.services.notification import notification_service
 from app.core.permissions import Role
 from app.core.exceptions import PermissionDeniedError, ValidationError
 from app.core.errors import ObjectNotFoundError
+from app.patterns.domain_events import (
+    ComplaintStatusChangedEvent,
+    complaint_status_changed_publisher,
+)
 from app.schemas.complaint import (
     ComplaintCreate,
     ComplaintResponse,
@@ -22,16 +26,6 @@ from app.schemas.complaint import (
 )
 
 router = APIRouter()
-
-STATUS_BN_MAP = {
-    "SUBMITTED": "দাখিলকৃত",
-    "UNDER_REVIEW": "পর্যালোচনারধীন",
-    "ASSIGNED": "নিয়োজিত",
-    "IN_PROGRESS": "চলমান",
-    "RESOLVED": "সমাধানকৃত",
-    "CLOSED": "বন্ধ",
-    "REJECTED": "বাতিলকৃত"
-}
 
 
 @router.post("", response_model=ComplaintResponse, status_code=status.HTTP_201_CREATED)
@@ -135,18 +129,16 @@ def update_complaint_status(
     )
     db.add(timeline_entry)
 
-    # Send Notification to Citizen
-    if complaint.citizen_id:
-        status_bn = STATUS_BN_MAP.get(payload.status, payload.status)
-        notification_service.create_notification(
+    complaint_status_changed_publisher.notify(
+        ComplaintStatusChangedEvent(
             db=db,
-            user_id=complaint.citizen_id,
-            message_en=f"Your complaint status has been updated to '{payload.status}'.",
-            message_bn=f"আপনার অভিযোগের স্থিতি পরিবর্তন করে '{status_bn}' করা হয়েছে।",
-            redirect_url=f"/my-portal?tab=complaints&complaint_id={complaint.id}"
+            complaint=complaint,
+            actor=current_user,
+            previous_status=previous_status,
+            new_status=payload.status,
+            notes=payload.notes,
         )
-
-    record_audit(db, current_user, "COMPLAINT_STATUS_CHANGED", "Complaint", complaint.id, {"old_status": previous_status, "new_status": payload.status, "notes": payload.notes})
+    )
     db.commit()
     db.refresh(complaint)
     return complaint

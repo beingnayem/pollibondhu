@@ -2,10 +2,16 @@ FROM python:3.11-slim
 
 WORKDIR /workspace
 
-# Install system dependencies needed for compiling python packages (like psycopg2)
+# Runtime libraries for PostgreSQL and WeasyPrint. All Python dependencies use
+# prebuilt wheels, so a full compiler toolchain is unnecessary in development.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
+    libpq5 \
+    libcairo2 \
+    libpango-1.0-0 \
+    libpangocairo-1.0-0 \
+    libgdk-pixbuf-2.0-0 \
+    libffi8 \
+    fonts-dejavu-core \
     curl \
     && rm -rf /var/lib/apt/lists/*
 

@@ -30,7 +30,7 @@ verification.
    steps, applications, and permitted status transitions.
 5. A payment may be submitted through bKash or Nagad and verified or rejected
    by authorized staff.
-6. Issued applications can have an official HTML certificate with QR
+6. Issued applications can have an official PDF certificate with QR
    verification. Certificate details must be verified publicly by token.
 7. Citizens and staff receive persisted in-app notifications with valid route
    targets. `/certificates` maps to the citizen portal for issued certificates.

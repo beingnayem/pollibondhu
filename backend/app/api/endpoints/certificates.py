@@ -1,7 +1,7 @@
 import uuid
 from typing import Any
 from fastapi import APIRouter, Depends, Query, status
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from app.api import deps
@@ -14,7 +14,7 @@ from app.core.permissions import Role
 from app.core.exceptions import PermissionDeniedError
 from app.core.errors import ObjectNotFoundError
 from app.schemas.certificate import CertificateVerifyResponse, CertificateResponse
-from app.utils.certificate import certificate_qr_png, render_certificate_html
+from app.utils.certificate import certificate_qr_png, render_certificate_pdf
 
 router = APIRouter()
 
@@ -74,7 +74,7 @@ def download_certificate(
     current_user: User = Depends(deps.get_current_active_user)
 ) -> Any:
     """
-    Download a self-contained HTML certificate for a completed service application.
+    Download a PDF certificate for a completed service application.
     Restricted to the applicant citizen or admin/officer staff.
     """
     application = db.query(ServiceApplication).filter(ServiceApplication.id == application_id).first()
@@ -92,5 +92,9 @@ def download_certificate(
         raise ObjectNotFoundError(message="Certificate has not been issued for this application.")
 
     certificate = application.certificate
-    document = render_certificate_html(db, application, certificate)
-    return HTMLResponse(content=document, headers={"Content-Disposition": f'attachment; filename="{certificate.certificate_number}.html"'})
+    pdf_document = render_certificate_pdf(db, application, certificate)
+    return Response(
+        content=pdf_document,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{certificate.certificate_number}.pdf"'},
+    )

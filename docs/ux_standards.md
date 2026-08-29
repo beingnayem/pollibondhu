@@ -32,8 +32,8 @@
 
 ## Certificates and payments
 
-- Certificate pages are print-safe HTML and remain readable when downloaded or
-  printed. The QR code is a verification link, generated on demand rather than
+- Certificate pages are rendered into print-safe PDF files and remain readable
+  when downloaded or printed. The QR code is a verification link, generated on demand rather than
   stored as an image; portal previews must show the actual QR, never a
   decorative placeholder.
 - Payment method selection uses bKash and Nagad colours only as brand accents.

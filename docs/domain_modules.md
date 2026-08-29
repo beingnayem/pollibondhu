@@ -8,7 +8,7 @@
 | Services | `services`, service form models | Dynamic forms and certificate templates |
 | Applications | `applications` | Submission, snapshots, history, workflow transitions |
 | Payments | `payments`, `Payment` | MFS transaction submission and staff verification |
-| Certificates | `certificates`, certificate utility | HTML download, QR generation, public verification |
+| Certificates | `certificates`, certificate utility | PDF download, QR generation, public verification |
 | Notification/audit | notification service, `AuditLog` | Persisted alerts and action traceability |
 | Community | `shomaj`, complaints | Posts, moderation, reports, complaint timelines |
 | Agriculture | crops, appointments | Advice, officer availability, bookings |

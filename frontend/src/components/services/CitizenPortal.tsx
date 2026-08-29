@@ -624,8 +624,8 @@ export function CitizenPortal() {
 
   const downloadCertificate = async (applicationId: string, trackingId: string | null) => {
     try {
-      // Certificate downloads are HTML, not API JSON. Read the response as a
-      // blob so the API client never tries to JSON.parse the HTML document.
+      // Certificate downloads are PDF bytes, not API JSON. Read the response as
+      // a blob so the API client never attempts JSON parsing.
       const token = localStorage.getItem('auth_token');
       const response = await fetch(`/api/v1/certificates/download/${applicationId}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -633,11 +633,11 @@ export function CitizenPortal() {
       if (!response.ok) {
         throw new Error('Failed to download certificate.');
       }
-      const certificateHtml = await response.blob();
-      const url = window.URL.createObjectURL(certificateHtml);
+      const certificatePdf = await response.blob();
+      const url = window.URL.createObjectURL(certificatePdf);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Certificate_${trackingId || applicationId}.html`;
+      a.download = `Certificate_${trackingId || applicationId}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();

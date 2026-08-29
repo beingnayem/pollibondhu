@@ -115,10 +115,9 @@ def test_certificate_issuance_and_verification_flow(setup_database):
     cert_data = app_item["certificate"]
     assert cert_data["certificate_number"].startswith("UP-")
     assert cert_data["verification_token"] is not None
-    # The certificate is rendered as a self-contained HTML download, so no
-    # server-side PDF or QR image file is required.
+    # QR images are generated on demand, so no QR image file is required.
     assert cert_data["pdf_url"] is None
-    assert cert_data["qr_code_url"] is None
+    assert cert_data["qr_code_url"].endswith(f"/certificates/{cert_data['id']}/qr")
 
     token = cert_data["verification_token"]
     cert_num = cert_data["certificate_number"]
@@ -137,9 +136,9 @@ def test_certificate_issuance_and_verification_flow(setup_database):
     # 7. Citizen 1 downloads certificate (succeeds)
     download_c1_res = client.get(f"/api/v1/certificates/download/{app_id}", headers=headers_citizen1)
     assert download_c1_res.status_code == 200
-    assert download_c1_res.headers["content-type"].startswith("text/html")
-    assert f"filename=\"{cert_num}.html\"" in download_c1_res.headers["content-disposition"]
-    assert "data:image/png;base64," in download_c1_res.text
+    assert download_c1_res.headers["content-type"].startswith("application/pdf")
+    assert f"filename=\"{cert_num}.pdf\"" in download_c1_res.headers["content-disposition"]
+    assert download_c1_res.content.startswith(b"%PDF-")
 
     # 8. Admin downloads certificate (succeeds)
     download_admin_res = client.get(f"/api/v1/certificates/download/{app_id}", headers=headers_admin)

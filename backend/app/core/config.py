@@ -34,7 +34,9 @@ class Settings(BaseSettings):
     REDIS_URL: str = "redis://redis:6379/0"
 
     # Weather API
+    WEATHER_PROVIDER: str = "openweathermap"
     OPENWEATHERMAP_API_KEY: str | None = None
+    HARVEST_SUITABILITY_MODE: str = "standard"
 
     # CORS Origins
     BACKEND_CORS_ORIGINS: List[str] = ["*"]

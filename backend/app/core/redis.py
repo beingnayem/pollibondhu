@@ -1,4 +1,6 @@
 import logging
+from threading import Lock
+
 import redis
 from app.core.config import settings
 
@@ -20,18 +22,38 @@ class InMemoryRedisFallback:
         return True
 
 
-# Initialize cache client with fallback
-try:
-    redis_client = redis.from_url(
-        settings.REDIS_URL,
-        decode_responses=True,
-        socket_connect_timeout=2
-    )
-    redis_client.ping()
-    logger.info("Successfully connected to Redis container for token revocation cache.")
-except Exception as e:
-    logger.warning(
-        f"Redis server not available ({str(e)}). "
-        "Falling back to InMemoryRedisFallback cache for local operations."
-    )
-    redis_client = InMemoryRedisFallback()
+class RedisClientSingleton:
+    """Singleton wrapper that creates one shared Redis client or fallback."""
+
+    _instance = None
+    _lock = Lock()
+
+    @classmethod
+    def get_client(cls):
+        if cls._instance is not None:
+            return cls._instance
+
+        with cls._lock:
+            if cls._instance is not None:
+                return cls._instance
+
+            try:
+                client = redis.from_url(
+                    settings.REDIS_URL,
+                    decode_responses=True,
+                    socket_connect_timeout=2,
+                )
+                client.ping()
+                logger.info("Successfully connected to Redis container for token revocation cache.")
+            except Exception as exc:
+                logger.warning(
+                    "Redis server not available (%s). Falling back to InMemoryRedisFallback cache for local operations.",
+                    exc,
+                )
+                client = InMemoryRedisFallback()
+
+            cls._instance = client
+            return cls._instance
+
+
+redis_client = RedisClientSingleton.get_client()
