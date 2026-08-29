@@ -20,7 +20,12 @@ The frontend lives in `frontend/src/components` and is organized by feature:
   across management and citizen workflows.
 - Application detail views normalize legacy/incomplete snapshots so records do
   not crash the UI.
+- `LanguageContext` provides persistent English/Bangla language state, the
+  `t()` translation function, and document-level language metadata.
+- Responsive helpers in `index.css` let translated labels wrap safely, constrain
+  viewport overlays, and keep dense tables scrollable rather than clipped.
 
 Components should use global CSS variables from `index.css`, responsive layout,
-and accessible native controls. Do not encode database credentials or API hosts
-inside components.
+accessible native controls, and `useLanguage()` for static visible text. Do not
+encode database credentials or API hosts inside components. See
+[Localization and responsive UI](localization.md).

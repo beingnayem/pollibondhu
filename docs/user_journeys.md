@@ -12,9 +12,9 @@
 6. On `Issued`, the citizen sees the certificate in the portal. `/certificates`
    also redirects to that portal for notification compatibility.
 7. The portal preview loads a scannable QR image on demand. Certificate download
-   renders the HTML design into a PDF with Furfuri branding, the handwritten Abbas
-   Mia and Koddus Ali signatures, and a QR URL from `PUBLIC_APP_URL`; no QR image
-   is stored.
+   renders the HTML design into a PDF with Furfuri branding, a logo watermark,
+   embedded Bangla/signature fonts, the handwritten Abbas Mia and Koddus Ali
+   signatures, and a QR URL from `PUBLIC_APP_URL`; no PDF or QR image is stored.
 8. Anyone scans the QR and reaches `/verify-certificate?token=…`; the API
    returns public certificate validity data.
 
@@ -34,3 +34,14 @@
 Citizens can create Shomaj content, submit complaints, view events/directories,
 and book agriculture consultations. Moderators, Agriculture Officers, and
 Content Managers receive only the tools granted by their permissions.
+
+## Language preference
+
+1. The citizen or staff member selects বাংলা or English in the navigation.
+2. The frontend saves the choice locally and updates the document language.
+3. Shared navigation, home/About content, dashboards, and Shomaj static UI
+   re-render in the selected language.
+4. Where API records have English and Bangla fields, the interface selects the
+   matching field and falls back safely when a translated field is absent.
+5. Responsive layout rules wrap longer Bangla labels and keep overlays within
+   the current viewport.

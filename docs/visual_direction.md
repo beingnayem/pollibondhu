@@ -32,5 +32,7 @@ Certificates use a formal print-oriented presentation: a subtle texture,
 double frame, official logo watermark, Furfuri Nagar logo, service-specific
 details, QR verification code, and the predefined chairman and co-chairman
 signatures. Authority signatures use a handwritten treatment without divider
-lines above them. The visual should remain uncluttered and must not rely on a
-table layout for its information hierarchy.
+lines above them. Noto Sans Bengali provides readable Bangla PDF content and
+Caveat provides the handwritten signature treatment; both are bundled with the
+backend and embedded at rendering time. The visual should remain uncluttered
+and must not rely on a table layout for its information hierarchy.

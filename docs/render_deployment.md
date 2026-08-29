@@ -28,6 +28,9 @@ and `PUBLIC_APP_URL` to that HTTPS domain after it is added in Render.
 Every certificate download builds the QR image at download time. After changing
 `PUBLIC_APP_URL`, redeploy the backend and download the certificate again; the
 new QR opens `/verify-certificate?token=…` on the configured public domain.
+The same request renders a PDF in memory with WeasyPrint. `Dockerfile.render`
+installs the required native rendering libraries and the application bundles
+the certificate fonts, so no outbound font request is required in Render.
 
 The blueprint runs `alembic upgrade head` before each deployment. This requires
 a paid Render web service plan. If pre-deploy commands are unavailable on your
@@ -49,6 +52,16 @@ https://YOUR-SERVICE.onrender.com/api/v1/health
 It must return HTTP `200` with `database: "online"` and `redis: "online"`.
 The UI is available at the same service root.
 
+Verify certificate rendering after each first deployment or runtime-image
+change:
+
+1. Sign in with an issued-application account.
+2. Download its certificate.
+3. Confirm the browser receives `application/pdf` and a `.pdf` filename.
+4. Open the PDF and confirm Bangla text, the QR code, logo watermark, and both
+   handwritten authority signatures are visible.
+5. Scan the QR code and confirm it opens the deployed `PUBLIC_APP_URL` verifier.
+
 ## Persistent uploads
 
 The blueprint attaches a 1 GB Render disk at `/app/backend/static`, which keeps
@@ -64,3 +77,5 @@ Storage) first.
 - Do not copy `backend/.env` to Render or commit it to Git.
 - Replace or disable demo accounts before public launch.
 - Add your custom HTTPS domain to `FRONTEND_URL` after configuring it in Render.
+- Keep `PUBLIC_APP_URL` aligned with the final public HTTPS domain; it is the
+  canonical domain encoded in certificate QR codes.

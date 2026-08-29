@@ -29,12 +29,18 @@
 - Keep tap targets practical for touch users and preserve keyboard focus.
 - Tables or dense management content may scroll horizontally on small screens;
   do not hide essential data.
+- English/Bangla switching must preserve layout. Long Bangla labels wrap within
+  cards, action rows wrap instead of overlapping, and menus/modals stay inside
+  the viewport.
+- Use localized fields such as `title_bn` when Bangla is selected, falling back
+  to the English field only when the localized value is unavailable.
 
 ## Certificates and payments
 
 - Certificate pages are rendered into print-safe PDF files and remain readable
-  when downloaded or printed. The QR code is a verification link, generated on demand rather than
-  stored as an image; portal previews must show the actual QR, never a
+  when downloaded or printed. Noto Sans Bengali and Caveat are embedded in the
+  PDF source. The QR code is a verification link, generated on demand rather
+  than stored as an image; portal previews must show the actual QR, never a
   decorative placeholder.
 - Payment method selection uses bKash and Nagad colours only as brand accents.
   Government-green actions, clear labels, and visible Transaction ID fields

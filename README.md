@@ -311,6 +311,7 @@ storage, and uses a managed Key Value cache. See
 - [User journeys](docs/user_journeys.md)
 - [Domain modules](docs/domain_modules.md)
 - [Design tokens](docs/design_tokens.md), [visual direction](docs/visual_direction.md), and [UX standards](docs/ux_standards.md)
+- [Localization and responsive UI](docs/localization.md)
 - [Architecture decisions](docs/adr.md) and [database review](docs/database_review.md)
 - [Backend testing and coverage](docs/testing.md)
 - [Backend design patterns](docs/design_patterns.md)

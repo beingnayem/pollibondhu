@@ -31,7 +31,9 @@ verification.
 5. A payment may be submitted through bKash or Nagad and verified or rejected
    by authorized staff.
 6. Issued applications can have an official PDF certificate with QR
-   verification. Certificate details must be verified publicly by token.
+   verification. PDF output includes a service-aware layout, logo watermark,
+   embedded Bangla/signature fonts, and predefined chairman/co-chairman names.
+   Certificate details must be verified publicly by token.
 7. Citizens and staff receive persisted in-app notifications with valid route
    targets. `/certificates` maps to the citizen portal for issued certificates.
 8. The system supports Shomaj posts, comments, likes, bookmarks, reports,
@@ -47,7 +49,12 @@ verification.
 - Health checks report backend, PostgreSQL, and Redis/Key Value status.
 - Static uploads persist on Render disk; multi-instance deployment requires
   object storage before scaling.
-- The frontend supports responsive desktop/mobile layout and light/dark themes.
+- The frontend supports responsive desktop/mobile layout, light/dark themes,
+  and English/Bangla switching. Flexible content must wrap or scroll safely
+  without viewport overflow.
+- Certificate PDFs must render without network font dependencies.
+- Backend automated tests enforce at least 50% combined line and branch
+  coverage across controllers and backend logic.
 
 ## Out of scope
 

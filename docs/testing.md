@@ -77,7 +77,7 @@ systems:
 
 ## Latest measured result
 
-The latest full Docker run produced:
+The measured baseline from the full Docker run was:
 
 ```text
 103 passed, 1 test-code failure
@@ -86,8 +86,22 @@ Required coverage: 50%
 ```
 
 The failure was a missing `Mock` import in
-`test_certificate_facade_unit.py`, not an application defect. It has been fixed.
-Run the command above again to obtain the final all-green result.
+`test_certificate_facade_unit.py`, not an application defect. It has been
+corrected. Run the command above after every change; the coverage gate remains
+the source of truth for acceptance. The recorded **72.06%** baseline exceeds
+the required 50% threshold.
+
+## Continuous-integration recommendation
+
+Run the following command in every pull request and before release:
+
+```bash
+docker compose exec -T -w /workspace backend pytest
+```
+
+Treat a non-zero result, any failing test, or coverage below 50% as a release
+blocker. Keep live Supabase, production Redis, external weather requests, and
+production credentials outside the test environment.
 
 ## Test design rules
 
