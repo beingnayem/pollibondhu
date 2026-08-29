@@ -42,6 +42,24 @@ Open `http://localhost`. Stop it with:
 docker compose -f docker-compose.yml down
 ```
 
+## Demo accounts
+
+The seeded demo environment includes the following accounts. All use the same
+password: `FurfuriDemo@2026!`.
+
+| Role | Phone number |
+| --- | --- |
+| Super Admin | `01700000001` |
+| Union Admin | `01700000002` |
+| Service Officer | `01700000003` |
+| Agriculture Officer | `01700000004` |
+| Moderator | `01700000005` |
+| Content Manager | `01700000006` |
+| Citizen | `01700000007` |
+
+These are demonstration accounts only. Change or remove them before making a
+production deployment publicly available.
+
 ## Run against Supabase
 
 Set the Supabase transaction-pooler URL in the ignored `backend/.env`, then:
