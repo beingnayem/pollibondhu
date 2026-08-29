@@ -68,7 +68,7 @@ export function AdminProfile() {
         </div>
       </div>
       {isLoading ? <p>Loading profile…</p> : <form onSubmit={(event) => { event.preventDefault(); save.mutate(); }} style={{ display: 'grid', gap: '1rem' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', color: 'var(--text-secondary)' }}><span>Phone: {user?.phone}</span><span>Role: {user?.role}</span><span>NID / BRN: {user?.profile?.nid || user?.profile?.brn || 'Not provided'}</span><span>Date of birth: {user?.profile?.date_of_birth || 'Not provided'}</span></div>
+        <div className="profile-meta-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', color: 'var(--text-secondary)' }}><span>Phone: {user?.phone}</span><span>Role: {user?.role}</span><span>NID / BRN: {user?.profile?.nid || user?.profile?.brn || 'Not provided'}</span><span>Date of birth: {user?.profile?.date_of_birth || 'Not provided'}</span></div>
         {[['full_name_en', 'English name', 'text'], ['full_name_bn', 'Bangla name', 'text'], ['ward_number', 'Ward number', 'number'], ['village', 'Village', 'text']].map(([field, label, type]) => <label key={field} style={{ display: 'grid', gap: '0.35rem' }}>{label}<input required type={type} value={form[field as keyof typeof form]} onChange={(event) => setForm({ ...form, [field]: event.target.value })} style={{ padding: '0.65rem', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-sm)' }} /></label>)}
         {save.isError && <p style={{ color: 'var(--danger)', margin: 0 }}>Could not save your profile.</p>}
         <button type="submit" className="btn btn-primary" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save profile'}</button>

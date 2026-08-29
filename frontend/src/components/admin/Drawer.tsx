@@ -55,6 +55,7 @@ export function Drawer({
 
       {/* Drawer Panel */}
       <div
+        className="app-drawer-panel"
         style={{
           width: '100%',
           maxWidth: width,
@@ -71,6 +72,7 @@ export function Drawer({
       >
         {/* Drawer Header */}
         <div
+          className="app-drawer-header"
           style={{
             padding: '1.25rem 1.5rem',
             borderBottom: '1px solid var(--surface-border)',
@@ -94,7 +96,7 @@ export function Drawer({
         </div>
 
         {/* Drawer Body */}
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
+        <div className="app-drawer-body" style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
           {children}
         </div>
       </div>

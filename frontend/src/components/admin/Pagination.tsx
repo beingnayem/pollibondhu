@@ -33,7 +33,7 @@ export function Pagination({
         flexWrap: 'wrap',
         gap: '1rem'
       }}
-      className={className}
+      className={`pagination-bar ${className}`.trim()}
     >
       {/* Range Status */}
       <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
@@ -49,7 +49,7 @@ export function Pagination({
       </div>
 
       {/* Button Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+      <div className="pagination-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
         <button
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}

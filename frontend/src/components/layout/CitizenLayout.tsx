@@ -10,7 +10,9 @@ import {
   MessageSquare, 
   FileText, 
   Info,
-  Search
+  Search,
+  Menu,
+  X
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '../../api/client';
@@ -43,6 +45,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
   });
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const notificationsRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
@@ -110,7 +113,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
         borderBottom: '1px solid var(--surface-border)',
         padding: '1rem 0'
       }}>
-        <div className="container" style={{
+        <div className="container citizen-header-inner" style={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
@@ -128,7 +131,14 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
             </div>
           </Link>
 
-          <nav className="citizen-nav" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+          <nav
+            id="citizen-navigation"
+            className={`citizen-nav${isMobileNavOpen ? ' is-open' : ''}`}
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest('a')) setIsMobileNavOpen(false);
+            }}
+            style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}
+          >
             <Link to="/services" style={{ fontWeight: 500, color: 'var(--text-secondary)' }}>{t('nav.services')}</Link>
             {isAuthenticated && (
               <Link to="/my-portal" className="citizen-nav-link" style={{ fontWeight: 600, color: 'var(--primary)' }}>{t('nav.myPortal')}</Link>
@@ -206,7 +216,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                 </button>
 
                 {isNotificationsOpen && (
-                  <div style={{
+                  <div className="notification-popover" style={{
                     position: 'absolute',
                     right: 0,
                     top: '100%',
@@ -231,7 +241,7 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
                         </button>
                       )}
                     </div>
-                    <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                    <div className="notification-list" style={{ maxHeight: '280px', overflowY: 'auto' }}>
                       {dbNotifications.length === 0 ? (
                         <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.875rem' }}>
                           No new alerts.
@@ -298,6 +308,16 @@ export function CitizenLayout({ children }: CitizenLayoutProps) {
               {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
           </nav>
+          <button
+            type="button"
+            className="btn btn-ghost citizen-menu-toggle"
+            onClick={() => setIsMobileNavOpen((open) => !open)}
+            aria-expanded={isMobileNavOpen}
+            aria-controls="citizen-navigation"
+            aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          >
+            {isMobileNavOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
         </div>
       </header>
 

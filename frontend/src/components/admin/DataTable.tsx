@@ -22,8 +22,8 @@ export function DataTable<T>({
   emptyMessage = 'No records found.',
 }: DataTableProps<T>) {
   return (
-    <div style={{ width: '100%', overflowX: 'auto', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-lg)' }}>
-      <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
+    <div className="responsive-table-wrap" style={{ width: '100%', overflowX: 'auto', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-lg)' }}>
+      <table className="responsive-data-table" style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
         <thead style={{ backgroundColor: 'var(--background)', borderBottom: '1px solid var(--surface-border)' }}>
           <tr>
             {columns.map((col, idx) => (

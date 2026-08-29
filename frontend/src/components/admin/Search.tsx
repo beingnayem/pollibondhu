@@ -14,7 +14,7 @@ export function Search({
   className = '',
 }: SearchProps) {
   return (
-    <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }} className={className}>
+    <div style={{ position: 'relative', width: '100%', maxWidth: '340px' }} className={`search-control ${className}`.trim()}>
       <SearchIcon
         size={16}
         style={{

@@ -365,7 +365,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             left: 0,
             top: 0,
             bottom: 0,
-            width: '280px',
+            width: 'min(88vw, 320px)',
             backgroundColor: 'var(--surface)',
             boxShadow: 'var(--shadow-lg)',
             zIndex: 999,
@@ -397,7 +397,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
       <div className="admin-frame" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         
         {/* Sticky Header */}
-        <header className="glass app-header" style={{
+        <header className="glass app-header admin-topbar" style={{
           height: '64px',
           borderBottom: '1px solid var(--surface-border)',
           display: 'flex',
@@ -419,7 +419,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           </button>
           
           {/* Actions: Notifications & User Profile Menus */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+          <div className="admin-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
 
             <button
               type="button"
@@ -484,7 +484,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
               {/* Notifications Dropdown Card */}
               {isNotificationsOpen && (
-                <div style={{
+                <div className="notification-popover" style={{
                   position: 'absolute',
                   right: 0,
                   top: '100%',
@@ -509,7 +509,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                       </button>
                     )}
                   </div>
-                  <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
+                  <div className="notification-list" style={{ maxHeight: '280px', overflowY: 'auto' }}>
                     {dbNotifications.length === 0 ? (
                       <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.875rem' }}>
                         No new alerts.
@@ -607,7 +607,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
 
               {/* Profile Dropdown Menu Overlay Card */}
               {isUserMenuOpen && (
-                <div style={{
+                <div className="profile-popover" style={{
                   position: 'absolute',
                   right: 0,
                   top: '100%',

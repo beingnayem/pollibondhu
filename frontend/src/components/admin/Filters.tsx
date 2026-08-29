@@ -20,7 +20,7 @@ export function Filters({
   className = '',
 }: FiltersProps) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }} className={className}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }} className={`filter-control ${className}`.trim()}>
       {label && (
         <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {label}

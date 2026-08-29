@@ -39,6 +39,7 @@ export function Modal({
 
   return (
     <div
+      className="app-modal"
       style={{
         position: 'fixed',
         inset: 0,
@@ -53,7 +54,7 @@ export function Modal({
       }}
     >
       <div
-        className="card"
+        className="card app-modal-panel"
         style={{
           width: '100%',
           maxWidth: widthMap[size],
@@ -68,6 +69,7 @@ export function Modal({
       >
         {/* Modal Header */}
         <div
+          className="app-modal-header"
           style={{
             padding: '1.25rem 1.5rem',
             borderBottom: '1px solid var(--surface-border)',
@@ -91,7 +93,7 @@ export function Modal({
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
+        <div className="app-modal-body" style={{ padding: '1.5rem', overflowY: 'auto', flex: 1 }}>
           {children}
         </div>
       </div>

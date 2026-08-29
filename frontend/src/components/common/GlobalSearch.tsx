@@ -254,6 +254,7 @@ export function GlobalSearch() {
 
       {/* Palette */}
       <div
+        className="global-search-palette"
         role="dialog"
         aria-modal="true"
         aria-label="Global Search"
@@ -277,7 +278,7 @@ export function GlobalSearch() {
         }}
       >
         {/* Search bar */}
-        <div style={{
+        <div className="global-search-input-row" style={{
           display: 'flex', alignItems: 'center', gap: '0.75rem',
           padding: '0.9rem 1.25rem',
           borderBottom: '1px solid var(--surface-border)',
@@ -324,7 +325,7 @@ export function GlobalSearch() {
         </div>
 
         {/* Category chips */}
-        <div style={{
+        <div className="global-search-categories" style={{
           display: 'flex', gap: '0.45rem', padding: '0.6rem 1.25rem',
           flexWrap: 'wrap', borderBottom: '1px solid var(--surface-border)',
           flexShrink: 0, backgroundColor: 'var(--surface-light)',
