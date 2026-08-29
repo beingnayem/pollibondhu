@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { apiClient } from '../../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { useLanguage } from '../common';
 import { Drawer } from '../admin/Drawer';
 import { StatusBadge } from '../admin/StatusBadge';
 import { Modal } from '../admin/Modal';
@@ -295,6 +296,7 @@ const PRIORITY_COLOR_MAP: Record<string, 'info' | 'warning' | 'danger'> = {
 
 export function CitizenPortal() {
   const { user } = useAuth();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -667,12 +669,12 @@ export function CitizenPortal() {
           onClick={() => setIsSectionMenuOpen((open) => !open)}
           aria-expanded={isSectionMenuOpen}
           aria-controls="citizen-portal-sections"
-          aria-label="Open citizen portal sections"
+          aria-label={t('portal.sections')}
         >
           <Menu size={21} />
-          <span>Portal sections</span>
+          <span>{t('portal.sections')}</span>
         </button>
-        {isSectionMenuOpen && <button type="button" className="citizen-section-backdrop" aria-label="Close portal sections" onClick={() => setIsSectionMenuOpen(false)} />}
+        {isSectionMenuOpen && <button type="button" className="citizen-section-backdrop" aria-label={t('common.close')} onClick={() => setIsSectionMenuOpen(false)} />}
         <aside id="citizen-portal-sections" className={`citizen-portal-sidebar${isSectionMenuOpen ? ' is-open' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <button 
             onClick={() => selectPortalSection('dashboard')}
@@ -686,7 +688,7 @@ export function CitizenPortal() {
               fontWeight: 700
             }}
           >
-            Dashboard Hub
+            {t('portal.dashboardHub')}
           </button>
           <button 
             onClick={() => selectPortalSection('applications')}
@@ -700,7 +702,7 @@ export function CitizenPortal() {
               fontWeight: 700
             }}
           >
-            My Applications ({applications.length})
+            {t('portal.secApplications')} ({applications.length})
           </button>
           <button 
             onClick={() => selectPortalSection('complaints')}
@@ -714,7 +716,7 @@ export function CitizenPortal() {
               fontWeight: 700
             }}
           >
-            My Grievances ({complaints.length})
+            {t('portal.grievances')} ({complaints.length})
           </button>
           <button 
             onClick={() => selectPortalSection('shomaj')}
@@ -728,7 +730,7 @@ export function CitizenPortal() {
               fontWeight: 700
             }}
           >
-            My Shomaj Posts ({shomajPosts.length})
+            {t('portal.myPosts')} ({shomajPosts.length})
           </button>
           <button 
             onClick={() => selectPortalSection('agriculture')}
@@ -742,7 +744,7 @@ export function CitizenPortal() {
               fontWeight: 700
             }}
           >
-            Agriculture & Crops
+            {t('portal.agriculture')}
           </button>
           <button 
             onClick={() => selectPortalSection('appointments')}
@@ -758,7 +760,7 @@ export function CitizenPortal() {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <CalendarDays size={15} />
-              Appointments {myAppts.filter(a => ['PENDING','CONFIRMED'].includes(a.status)).length > 0 && (
+              {t('portal.appointments')} {myAppts.filter(a => ['PENDING','CONFIRMED'].includes(a.status)).length > 0 && (
                 <span style={{ background: 'var(--primary)', color: '#fff', borderRadius: '999px', padding: '0.1rem 0.45rem', fontSize: '0.7rem', fontWeight: 800 }}>
                   {myAppts.filter(a => ['PENDING','CONFIRMED'].includes(a.status)).length}
                 </span>
@@ -779,7 +781,7 @@ export function CitizenPortal() {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Building2 size={15} />
-              NGO Directory
+              {t('portal.ngos')}
             </span>
           </button>
           <button 
@@ -796,7 +798,7 @@ export function CitizenPortal() {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <PhoneCall size={15} />
-              Emergency Directory
+              {t('portal.emergency')}
             </span>
           </button>
           <button 
@@ -813,7 +815,7 @@ export function CitizenPortal() {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Calendar size={15} />
-              Events & Public Forums
+              {t('portal.events')}
             </span>
           </button>
           <button 
@@ -830,7 +832,7 @@ export function CitizenPortal() {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <BarChart3 size={15} />
-              Opinion Polls & Surveys
+              {t('portal.surveys')}
             </span>
           </button>
           <button 
@@ -847,7 +849,7 @@ export function CitizenPortal() {
           >
             <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Building size={15} />
-              Development Projects
+              {t('portal.projects')}
             </span>
           </button>
         </aside>
@@ -861,13 +863,13 @@ export function CitizenPortal() {
               {/* Profile Card banner */}
               <div className="card" style={{ padding: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap', background: 'linear-gradient(135deg, var(--primary) 0%, #1e40af 100%)', color: '#ffffff' }}>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>Welcome, {user?.profile?.full_name_en || user?.phone}!</h2>
+                  <h2 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 800 }}>{t('portal.welcomeName', { name: (language === 'bn' ? user?.profile?.full_name_bn : user?.profile?.full_name_en) || user?.phone || '' })}</h2>
                   <p style={{ margin: '0.25rem 0 0', opacity: 0.8, fontSize: '0.875rem' }}>
-                    Village: {user?.profile?.village || 'N/A'} — Ward No: {user?.profile?.ward_number || 'N/A'}
+                    {t('portal.villageWard', { village: user?.profile?.village || t('portal.notAvailable'), ward: user?.profile?.ward_number || t('portal.notAvailable') })}
                   </p>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', fontSize: '0.75rem', backgroundColor: 'rgba(255,255,255,0.15)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)' }}>
-                  <span>NID: <strong>{user?.profile?.nid || 'N/A'}</strong></span>
+                  <span>{t('portal.nid')}: <strong>{user?.profile?.nid || t('portal.notAvailable')}</strong></span>
                 </div>
               </div>
 
@@ -883,7 +885,7 @@ export function CitizenPortal() {
                     <FileText size={20} />
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Applications Filed</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{t('portal.appsFiled')}</span>
                     <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>{applications.length}</h4>
                   </div>
                 </div>
@@ -893,7 +895,7 @@ export function CitizenPortal() {
                     <AlertTriangle size={20} />
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Grievances Logged</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{t('portal.grievancesLogged')}</span>
                     <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>{complaints.length}</h4>
                   </div>
                 </div>
@@ -903,7 +905,7 @@ export function CitizenPortal() {
                     <MessageSquare size={20} />
                   </div>
                   <div>
-                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Shomaj Posts</span>
+                    <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{t('portal.posts')}</span>
                     <h4 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>{shomajPosts.length}</h4>
                   </div>
                 </div>
@@ -911,18 +913,18 @@ export function CitizenPortal() {
 
               {/* Quick Actions Panel */}
               <div className="card" style={{ padding: '1.25rem', backgroundColor: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>Quick Actions Portal</h3>
+                <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800 }}>{t('portal.quickActions')}</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem' }}>
                   <button onClick={() => navigate('/services')} className="btn btn-secondary" style={{ justifyContent: 'space-between', padding: '0.75rem' }}>
-                    <span>Apply for a Union Certificate</span>
+                    <span>{t('portal.applyCertificate')}</span>
                     <ArrowRight size={16} />
                   </button>
                   <button onClick={() => setIsFileComplaintOpen(true)} className="btn btn-primary" style={{ justifyContent: 'space-between', padding: '0.75rem' }}>
-                    <span>File a Local Complaint</span>
+                    <span>{t('portal.fileComplaint')}</span>
                     <PlusCircle size={16} />
                   </button>
                   <button onClick={() => navigate('/shomaj')} className="btn btn-secondary" style={{ justifyContent: 'space-between', padding: '0.75rem' }}>
-                    <span>Browse Community Board</span>
+                    <span>{t('portal.browseBoard')}</span>
                     <ArrowRight size={16} />
                   </button>
                 </div>
@@ -934,8 +936,8 @@ export function CitizenPortal() {
                 {/* Recent Applications (max 3) */}
                 <div className="card" style={{ padding: '1rem', backgroundColor: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h4 style={{ margin: 0, fontSize: '0.875rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Recent Applications</h4>
-                    <button onClick={() => setActiveTab('applications')} style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>View All</button>
+                    <h4 style={{ margin: 0, fontSize: '0.875rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{t('portal.recentApps')}</h4>
+                    <button onClick={() => setActiveTab('applications')} style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{t('portal.viewAll')}</button>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     {applications.slice(0, 3).map(app => (
@@ -947,14 +949,14 @@ export function CitizenPortal() {
                         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'var(--background)'}
                       >
                         <div>
-                          <p style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 600 }}>{app.schema_snapshot.title_en}</p>
-                          <span style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)' }}>{app.tracking_id || 'N/A'}</span>
+                          <p style={{ margin: 0, fontSize: '0.8125rem', fontWeight: 600 }}>{language === 'bn' ? app.schema_snapshot.title_bn || app.schema_snapshot.title_en : app.schema_snapshot.title_en}</p>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)' }}>{app.tracking_id || t('portal.notAvailable')}</span>
                         </div>
                         <StatusBadge status={app.current_status} type={getStatusType(app.current_status)} />
                       </div>
                     ))}
                     {applications.length === 0 && (
-                      <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-tertiary)', textAlign: 'center', padding: '1rem' }}>No recent applications.</p>
+                      <p style={{ margin: 0, fontSize: '0.8125rem', color: 'var(--text-tertiary)', textAlign: 'center', padding: '1rem' }}>{t('portal.noneRecentApps')}</p>
                     )}
                   </div>
                 </div>
@@ -962,8 +964,8 @@ export function CitizenPortal() {
                 {/* Recent Complaints (max 3) */}
                 <div className="card" style={{ padding: '1rem', backgroundColor: 'var(--surface)', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h4 style={{ margin: 0, fontSize: '0.875rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Recent Complaints</h4>
-                    <button onClick={() => setActiveTab('complaints')} style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>View All</button>
+                    <h4 style={{ margin: 0, fontSize: '0.875rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{t('portal.recentComplaints')}</h4>
+                    <button onClick={() => setActiveTab('complaints')} style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer' }}>{t('portal.viewAll')}</button>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     {complaints.slice(0, 3).map(comp => (

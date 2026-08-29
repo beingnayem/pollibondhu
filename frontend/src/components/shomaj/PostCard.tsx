@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Heart, MessageSquare, MoreVertical, Edit3, Trash2, EyeOff, ShieldAlert } from 'lucide-react';
+import { useLanguage } from '../common';
 
 export interface PostAuthor {
   id: string;
@@ -49,6 +50,7 @@ export function PostCard({
   onBlockAuthor,
   onReport,
 }: PostCardProps) {
+  const { language, t } = useLanguage();
   const [liked, setLiked] = useState(isLikedByMe);
   const [currentLikes, setCurrentLikes] = useState(likeCount);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -56,7 +58,7 @@ export function PostCard({
   const formattedTime = () => {
     try {
       const date = new Date(timestamp);
-      return date.toLocaleDateString(undefined, {
+      return date.toLocaleDateString(language === 'bn' ? 'bn-BD' : undefined, {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -255,7 +257,7 @@ export function PostCard({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--background)')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <Edit3 size={15} style={{ color: 'var(--text-secondary)' }} /> Edit Post
+                  <Edit3 size={15} style={{ color: 'var(--text-secondary)' }} /> {t('shomaj.edit')}
                 </button>
               )}
               {isModeratorOrOwner && onHide && (
@@ -280,7 +282,7 @@ export function PostCard({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--background)')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <EyeOff size={15} style={{ color: 'var(--text-secondary)' }} /> Hide Post
+                  <EyeOff size={15} style={{ color: 'var(--text-secondary)' }} /> {t('shomaj.hide')}
                 </button>
               )}
               {isModeratorOrOwner && onDelete && (
@@ -305,7 +307,7 @@ export function PostCard({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--background)')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <Trash2 size={15} style={{ color: 'var(--danger)' }} /> Delete Post
+                  <Trash2 size={15} style={{ color: 'var(--danger)' }} /> {t('shomaj.delete')}
                 </button>
               )}
               {onReport && author.id !== currentUserId && (
@@ -331,7 +333,7 @@ export function PostCard({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--background)')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <ShieldAlert size={15} style={{ color: 'var(--danger)' }} /> Report Post
+                  <ShieldAlert size={15} style={{ color: 'var(--danger)' }} /> {t('shomaj.report')}
                 </button>
               )}
               {onBlockAuthor && author.id !== currentUserId && (
@@ -357,7 +359,7 @@ export function PostCard({
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--background)')}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
                 >
-                  <ShieldAlert size={15} style={{ color: 'var(--danger)' }} /> Block Author
+                  <ShieldAlert size={15} style={{ color: 'var(--danger)' }} /> {t('shomaj.block')}
                 </button>
               )}
             </div>
@@ -379,7 +381,7 @@ export function PostCard({
             letterSpacing: '0.03em',
           }}
         >
-          {category}
+          {t(`shomaj.category.${category.toLowerCase()}`)}
         </span>
       </div>
 

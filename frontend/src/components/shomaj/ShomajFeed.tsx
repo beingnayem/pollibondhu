@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Drawer } from '../admin/Drawer';
 import { Modal } from '../admin/Modal';
+import { useLanguage } from '../common';
 
 interface FeedItem {
   id: string;
@@ -43,6 +44,7 @@ interface FeedResponse {
 const CATEGORIES = ['All', 'General', 'Help', 'Alert', 'Event', 'Notice'];
 
 export function ShomajFeed() {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedWard, setSelectedWard] = useState<number | 'All'>('All');
@@ -342,7 +344,7 @@ export function ShomajFeed() {
               padding: 0 
             }}
           >
-            Reply
+            {t('shomaj.reply')}
           </button>
         </div>
         {comment.replies && comment.replies.map((reply: any) => renderComment(reply, true))}
@@ -352,8 +354,8 @@ export function ShomajFeed() {
 
   return (
     <PageLayout 
-      title="Shomaj Portal"
-      breadcrumbs={[{ label: 'Shomaj Feed', path: '/shomaj' }]}
+      title={t('shomaj.portal')}
+      breadcrumbs={[{ label: t('shomaj.feed'), path: '/shomaj' }]}
     >
       <div style={{ maxWidth: '44rem', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
         
@@ -365,8 +367,8 @@ export function ShomajFeed() {
           gap: '1rem',
           flexWrap: 'wrap'
         }}>
-          <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>Filter by Ward:</span>
+          <div className="responsive-filter-row" style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)' }}>{t('shomaj.filterWard')}:</span>
             <select
               value={selectedWard}
               onChange={(e) => {
@@ -386,9 +388,9 @@ export function ShomajFeed() {
                 outline: 'none',
               }}
             >
-              <option value="All">All Wards</option>
+              <option value="All">{t('shomaj.allWards')}</option>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((w) => (
-                <option key={w} value={w}>Ward {w}</option>
+                <option key={w} value={w}>{t('common.ward', { number: w })}</option>
               ))}
             </select>
           </div>
@@ -413,7 +415,7 @@ export function ShomajFeed() {
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--primary-hover)')}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'var(--primary)')}
           >
-            <Plus size={16} /> New Discussion
+            <Plus size={16} /> {t('shomaj.newDiscussion')}
           </button>
         </div>
 
@@ -448,7 +450,7 @@ export function ShomajFeed() {
                   transition: 'all var(--transition-fast)',
                 }}
               >
-                {cat}
+                {t(`shomaj.category.${cat.toLowerCase()}`)}
               </button>
             );
           })}
@@ -491,7 +493,7 @@ export function ShomajFeed() {
                 borderBottom: '1px solid var(--surface-border)',
               }}>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                  Start Local Discussion
+                  {t('shomaj.startDiscussion')}
                 </h3>
                 <button
                   onClick={() => {
@@ -535,7 +537,7 @@ export function ShomajFeed() {
                   <div style={{ display: 'flex', gap: '1rem' }}>
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
                       <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                        Ward Number
+                        {t('shomaj.wardNumber')}
                       </label>
                       <select
                         value={wardNumber}
@@ -551,14 +553,14 @@ export function ShomajFeed() {
                         }}
                       >
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((w) => (
-                          <option key={w} value={w}>Ward {w}</option>
+                          <option key={w} value={w}>{t('common.ward', { number: w })}</option>
                         ))}
                       </select>
                     </div>
 
                     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
                       <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                        Category
+                        {t('shomaj.category')}
                       </label>
                       <select
                         value={category}
@@ -574,7 +576,7 @@ export function ShomajFeed() {
                         }}
                       >
                         {CATEGORIES.filter((c) => c !== 'All').map((c) => (
-                          <option key={c} value={c}>{c}</option>
+                          <option key={c} value={c}>{t(`shomaj.category.${c.toLowerCase()}`)}</option>
                         ))}
                       </select>
                     </div>
@@ -583,10 +585,10 @@ export function ShomajFeed() {
                   {/* Text Content */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
                     <label style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                      What's on your mind?
+                      {t('shomaj.mind')}
                     </label>
                     <textarea
-                      placeholder="Share a local issue, suggestion, or announcement with your neighbors..."
+                      placeholder={t('shomaj.fullPlaceholder')}
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
                       maxLength={2000}
@@ -604,14 +606,14 @@ export function ShomajFeed() {
                       }}
                     />
                     <span style={{ alignSelf: 'flex-end', fontSize: '0.725rem', color: 'var(--text-tertiary)' }}>
-                      {content.length}/2000 characters
+                      {t('shomaj.characters', { count: content.length })}
                     </span>
                   </div>
 
                   {/* Optional Image Upload */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                     <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-                      Add Attachment (Optional)
+                      {t('shomaj.attachment')}
                     </span>
                     
                     {mediaPreview ? (
@@ -773,10 +775,10 @@ export function ShomajFeed() {
               <AlertTriangle size={30} />
             </div>
             <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-              Could not load discussion feed
+              {t('shomaj.loadError')}
             </h3>
             <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: '20rem' }}>
-              Check your connection or credentials and try refetching the portal board.
+              {t('shomaj.loadErrorText')}
             </p>
             <button
               onClick={() => refetch()}
@@ -791,7 +793,7 @@ export function ShomajFeed() {
                 cursor: 'pointer',
               }}
             >
-              Retry
+              {t('common.retry')}
             </button>
           </div>
         )}
@@ -822,10 +824,10 @@ export function ShomajFeed() {
                   <MessageSquare size={34} />
                 </div>
                 <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 800, color: 'var(--text-primary)' }}>
-                  Silence on the board
+                  {t('shomaj.emptyTitle')}
                 </h3>
                 <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text-secondary)', maxWidth: '24rem' }}>
-                  No discussions have been posted in this ward or category yet. Be the first to share an announcement!
+                  {t('shomaj.emptyText')}
                 </p>
                 <button
                   onClick={() => setIsCreateOpen(true)}
@@ -841,7 +843,7 @@ export function ShomajFeed() {
                     marginTop: '0.5rem',
                   }}
                 >
-                  Post First Thread
+                  {t('shomaj.firstPost')}
                 </button>
               </div>
             ) : (

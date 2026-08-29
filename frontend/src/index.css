@@ -162,6 +162,19 @@ body {
 :root[lang="bn"] h5, :root[lang="bn"] h6 { font-family: var(--font-bangla); line-height: 1.45; }
 
 button, input, textarea, select { font: inherit; }
+/* Bangla strings are naturally wider than their English equivalents. Keep all
+   flexible UI regions shrinkable and wrap prose before it can force a viewport
+   overflow. Data tables remain horizontally scrollable in their own wrapper. */
+button, a, p, h1, h2, h3, h4, h5, h6, span, small, label, td, th {
+  overflow-wrap: anywhere;
+}
+.card, .page-shell, .citizen-portal, .citizen-portal-layout, .about-hero-copy,
+.about-story-copy, .developer-showcase-copy, .analytics-list-panel,
+.analytics-list-row, .post-action-menu, .viewport-modal-panel {
+  min-width: 0;
+}
+.responsive-action-row, .responsive-filter-row { flex-wrap: wrap; }
+.responsive-action-row > *, .responsive-filter-row > * { min-width: 0; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 3px solid rgba(5, 150, 105, 0.32);
   outline-offset: 2px;
@@ -171,6 +184,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 html {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   overflow-x: hidden;
+}
+
+@media (max-width: 640px) {
+  .responsive-action-row { align-items: stretch; }
+  .responsive-action-row .btn { flex: 1 1 100%; justify-content: center; }
+  .responsive-filter-row { width: 100%; align-items: stretch !important; }
+  .responsive-filter-row select { flex: 1 1 10rem; min-width: 0; }
+  .about-hero h2, .about-story h3 { overflow-wrap: anywhere; }
+  .analytics-list-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .analytics-list-row small { grid-column: 1 / -1; }
+  .post-action-menu { max-width: min(16rem, calc(100vw - 2rem)); }
+  .viewport-modal-panel { max-width: calc(100vw - 1.25rem) !important; }
 }
 
 @supports not (scrollbar-color: auto) {
