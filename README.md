@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/public/furfuri_nagar.png" width="128" alt="Furfuri Nagar Union Parishad logo">
+</p>
+
 # Furfuri Nagar Union Parishad
 
 Furfuri Nagar Union Parishad is a full-stack digital Union Parishad management
